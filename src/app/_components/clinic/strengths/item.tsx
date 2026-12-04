@@ -9,7 +9,11 @@ type Props = {
 };
 
 /** 배경 사진과 장식용 아이콘을 명시적으로 구분하는 진료 강점 카드. */
-export default function ClinicStrengthItem({ id, item, className = '' }: Props) {
+export default function ClinicStrengthItem({
+  id,
+  item,
+  className = '',
+}: Props) {
   const isImage = item.visual.kind === 'image';
 
   return (
