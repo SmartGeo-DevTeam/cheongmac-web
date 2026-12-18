@@ -1,5 +1,15 @@
-import P from '@/app/_components/document/p';
+import Breadcrumb from '@/app/_components/common/breadcrumb';
+import PageHeader from '@/app/_components/common/page-header';
+import NonCoveredFeesContent from '@/app/_ui/non-covered-fees/content';
 
 export default function NonCoveredFeesPage() {
-  return <P>/non-covered-fees</P>;
+  return (
+    <>
+      <Breadcrumb />
+
+      <PageHeader title="비급여진료비" />
+
+      <NonCoveredFeesContent />
+    </>
+  );
 }
