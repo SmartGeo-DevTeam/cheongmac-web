@@ -1,0 +1,47 @@
+import * as React from "react"
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "@/app/_lib/shadcn/utils"
+import { Slot } from "radix-ui"
+
+const badgeVariants = cva(
+  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-cm-ring focus-visible:ring-[3px] focus-visible:ring-cm-ring/50 aria-invalid:border-cm-destructive aria-invalid:ring-cm-destructive/20 dark:aria-invalid:ring-cm-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3",
+  {
+    variants: {
+      variant: {
+        default: "bg-cm-primary text-cm-primary-foreground [a&]:hover:bg-cm-primary/90",
+        secondary:
+          "bg-cm-secondary text-cm-secondary-foreground [a&]:hover:bg-cm-secondary/90",
+        destructive:
+          "bg-cm-destructive text-white focus-visible:ring-cm-destructive/20 dark:bg-cm-destructive/60 dark:focus-visible:ring-cm-destructive/40 [a&]:hover:bg-cm-destructive/90",
+        outline:
+          "border-cm-border text-cm-foreground [a&]:hover:bg-cm-accent [a&]:hover:text-cm-accent-foreground",
+        ghost: "[a&]:hover:bg-cm-accent [a&]:hover:text-cm-accent-foreground",
+        link: "text-cm-primary underline-offset-4 [a&]:hover:underline",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+)
+
+function Badge({
+  className,
+  variant = "default",
+  asChild = false,
+  ...props
+}: React.ComponentProps<"span"> &
+  VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot.Root : "span"
+
+  return (
+    <Comp
+      data-slot="badge"
+      data-variant={variant}
+      className={cn(badgeVariants({ variant }), className)}
+      {...props}
+    />
+  )
+}
+
+export { Badge, badgeVariants }

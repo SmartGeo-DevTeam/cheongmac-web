@@ -592,3 +592,32 @@
   grid-template-columns: repeat(var(--figma-layout-grid-cols), minmax(0, 1fr));
 }
 
+
+@theme inline {
+  --color-cm-background: var(--cm-background);
+  --color-cm-foreground: var(--cm-foreground);
+  --color-cm-card: var(--cm-card);
+  --color-cm-card-foreground: var(--cm-card-foreground);
+  --color-cm-popover: var(--cm-popover);
+  --color-cm-popover-foreground: var(--cm-popover-foreground);
+  --color-cm-primary: var(--cm-primary);
+  --color-cm-primary-foreground: var(--cm-primary-foreground);
+  --color-cm-secondary: var(--cm-secondary);
+  --color-cm-secondary-foreground: var(--cm-secondary-foreground);
+  --color-cm-muted: var(--cm-muted);
+  --color-cm-muted-foreground: var(--cm-muted-foreground);
+  --color-cm-accent: var(--cm-accent);
+  --color-cm-accent-foreground: var(--cm-accent-foreground);
+  --color-cm-destructive: var(--cm-destructive);
+  --color-cm-border: var(--cm-border);
+  --color-cm-input: var(--cm-input);
+  --color-cm-ring: var(--cm-ring);
+  --color-cm-sidebar: var(--cm-sidebar);
+  --color-cm-sidebar-foreground: var(--cm-sidebar-foreground);
+  --color-cm-sidebar-primary: var(--cm-sidebar-primary);
+  --color-cm-sidebar-primary-foreground: var(--cm-sidebar-primary-foreground);
+  --color-cm-sidebar-accent: var(--cm-sidebar-accent);
+  --color-cm-sidebar-accent-foreground: var(--cm-sidebar-accent-foreground);
+  --color-cm-sidebar-border: var(--cm-sidebar-border);
+  --color-cm-sidebar-ring: var(--cm-sidebar-ring);
+}

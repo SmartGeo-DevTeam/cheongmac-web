@@ -12,10 +12,10 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@/_shadcn",
-    "utils": "@/_lib/_utils",
-    "ui": "@/_shadcn/_ui",
-    "lib": "@/_lib",
-    "hooks": "@/_hooks"
+    "components": "@/app/_components",
+    "utils": "@/app/_lib/shadcn/utils",
+    "ui": "@/app/_components/shadcn",
+    "lib": "@/app/_lib",
+    "hooks": "@/app/_lib/shadcn/hooks"
   }
 }

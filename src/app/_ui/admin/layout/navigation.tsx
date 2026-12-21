@@ -1,0 +1,24 @@
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { ChevronDown } from 'lucide-react';
+import { Collapsible } from 'radix-ui';
+import { adminNav } from '@/app/_data/admin/admin-nav';
+import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton, useSidebar } from '@/app/_components/shadcn/sidebar';
+export function AdminNavigation({ superAdmin }: { superAdmin: boolean }) {
+  const path = usePathname();
+  const { state, setOpen, isMobile, setOpenMobile } = useSidebar();
+  return <SidebarGroup><SidebarGroupLabel>관리</SidebarGroupLabel><SidebarMenu>
+    {adminNav.map(item => {
+      const Icon = item.icon;
+      if ('children' in item) {
+        if (!superAdmin) return null;
+        return <Collapsible.Root key={item.title} asChild defaultOpen className="group/nav"><SidebarMenuItem>
+          <Collapsible.Trigger asChild><SidebarMenuButton tooltip={item.title} onClick={event => { if (!isMobile && state === 'collapsed') { event.preventDefault(); setOpen(true); } }}><Icon/><span>{item.title}</span><ChevronDown className="ml-auto transition-transform group-data-[state=closed]/nav:-rotate-90"/></SidebarMenuButton></Collapsible.Trigger>
+          <Collapsible.Content><SidebarMenuSub>{item.children.map(child => <SidebarMenuSubItem key={child.href}><SidebarMenuSubButton asChild isActive={path === child.href}><Link href={child.href} onClick={() => { if (isMobile) setOpenMobile(false); }}>{child.title}</Link></SidebarMenuSubButton></SidebarMenuSubItem>)}</SidebarMenuSub></Collapsible.Content>
+        </SidebarMenuItem></Collapsible.Root>;
+      }
+      return <SidebarMenuItem key={item.href}><SidebarMenuButton asChild isActive={path === item.href} tooltip={item.title}><Link href={item.href} onClick={() => { if (isMobile) setOpenMobile(false); }}><Icon/><span>{item.title}</span></Link></SidebarMenuButton></SidebarMenuItem>;
+    })}
+  </SidebarMenu></SidebarGroup>;
+}

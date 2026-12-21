@@ -121,3 +121,69 @@
 - 공통 섹션은 페이지에서 데이터·ID를 Props로 전달하며 페이지별 여백은 필요 시 `className` Props를 사용한다. 다른 페이지의 기본 구조는 그대로 유지한다.
 - `_ui`에는 독립적인 페이지 전용 구현을 유지한다. `_services`는 의료진 등 표시 데이터 조회/결합에 사용하고 `_utils`는 순수 변환에 사용한다.
 - 자세한 승인 범위는 `docs/ARCHITECTURE.md`의 2026-11-24 후속 기록을 따른다.
+
+## Admin Foundation STEP 02 (2026-12-21)
+
+- 사용자 승인에 따라 `(admin)/admin` 및 그 내부 `(protected)` Route Group을 추가한다. 기존 `(site)`와 `(api)` URL은 유지한다. 이전 Route Group 제한 및 개발 순서와 충돌하는 규칙은 이 기록으로 대체한다.
+- Root Layout은 HTML/body/폰트/공통 metadata/CSS만 담당한다. 기존 사이트 Provider, Header, Spacer, 예약 폼, 검색 레이어, main, Footer는 `(site)/layout.tsx`로 이동한다.
+- `/admin/login`, `/admin/forbidden`은 보호 레이아웃 밖에 두고 `/admin` 및 향후 관리자 기능은 `(protected)` 안에 둔다. STEP 02는 fail-closed 상태이며 인증 구현 전 접근을 차단한다.
+- shadcn UI는 `_components/shadcn`, 유틸은 `_lib/shadcn/utils.ts`, 훅은 `_lib/shadcn/hooks`에 배치한다. 기존 사이트 Tailwind 토큰을 덮어쓰지 않는다. `admin.css`는 범위 제한 스타일의 시작점이며 STEP 07에서 실제 shadcn 토큰과 CLI 설정을 검증한다. 그 전에는 shadcn CLI add를 실행하지 않는다.
+- SidebarProvider/Sidebar/SidebarInset은 보호 레이아웃에 한 번만 배치하고 우측 children을 렌더링한다. 인증·인가 검증은 레이아웃뿐 아니라 데이터 접근 및 변경 경계에도 적용한다.
+- 기존 UI 작업과 별개로 Admin Foundation을 우선 진행한다. 상세 요구사항은 `docs/ADMIN-FOUNDATION.md` 참조.
+
+## Admin Foundation STEP 03 — Supabase environment (2026-12-21)
+
+- Supabase browser/server clients: `src/app/_lib/supabase`; server-only boundary and async Next cookies. Public configuration uses NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Existing .env and image configuration remain unchanged.
+- Install SDK separately with exact resolved versions. No auth routes, SQL, secret key or session refresh proxy in STEP 03. Keep STEP 02 fail-closed until authentication and authorization are implemented. See docs/SUPABASE-SETUP.md.
+
+
+## Admin Foundation STEP 04 (2026-12-21)
+
+- DB migration and manual SQL are in `supabase/`; see `docs/ADMIN-DATABASE.md`. No privileged client mutation or audit read until Google session provenance and server authorization are implemented. SQL is applied manually; existing login remains fail-closed.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
+
+
+## Admin Foundation STEP 05 (2026-12-21)
+
+- Google OAuth PKCE callback and signed session-bound Google proof are implemented; see `docs/ADMIN-OAUTH.md`. Protected layout remains fail-closed. STEP 06 must implement proxy refresh and DB authorization at every protected boundary. STEP 07 replaces temporary login UI with shadcn.
+
+
+## Admin Foundation STEP 05 UI follow-up
+
+- User requested shadcn UI from login onward. Reusable Button, Card and Alert follow shadcn component patterns with admin-scoped CSS; use these instead of raw styled controls. STEP 07 expands the component library and Sidebar. Do not overwrite public-site tokens. Auth and authorization unchanged.
+
+
+## Admin Foundation STEP 05 login fix
+
+- Normalize nullable OAuth provider token without bypassing validation; group login actions with 8px spacing. Shared Card and Button remain unchanged.
+
+
+## Admin Foundation STEP 06 — 관리자 접근 제어 (2026-12-21)
+
+- Proxy는 관리자 경로 세션 갱신만 담당한다. Google 증명 및 활성 DB role을 보호 레이아웃, 페이지, 향후 Action/API에서 독립 검증한다. 기존 RLS와 일반 회원 정책을 유지한다. docs/ADMIN-ACCESS.md 참조.
+- STEP 06 대시보드는 임시 shadcn Card 기반이며 Sidebar는 STEP 07~08에서 연결한다.
+
+
+## Admin Foundation STEP 07 — shadcn UI
+- Official Radix New York v4 registry, admin-scoped Neutral tokens and cm-prefixed semantic utilities. Sidebar shell composition remains STEP 08. See docs/ADMIN-UI.md.
+
+## Admin Foundation STEP 08
+
+Protected admin layout uses the official shadcn sidebar-07 composition; see docs/ADMIN-LAYOUT.md. Existing authorization boundaries remain mandatory.

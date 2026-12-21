@@ -1,0 +1,3 @@
+# STEP 03 — Supabase environment
+
+Create a development project in Supabase Dashboard. Copy Project URL and publishable key into .env.local (never commit it). See env.supabase.example in the delivery ZIP. Install dependencies with npm install --save-exact @supabase/supabase-js @supabase/ssr server-only @next/env@16.1.6. Run node scripts/check-supabase.mjs, npx tsc --noEmit, npm run build. No SQL or OAuth is enabled in this step. The protected layout remains fail-closed. The server client is not yet used by routes; proxy cookie refresh must be implemented before enabling authentication. Never expose secret/service_role keys. Existing SUPABASE_URL for image configuration is unchanged.
