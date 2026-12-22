@@ -1,0 +1,2 @@
+# Managed image cleanup
+After confirmed DB commit, clean old paths only if no live row references them. Inactive rows count. New uploads before any RPC attempt are cleaned on failure. Ambiguous RPC failures retain uploads to avoid deleting committed data. Cleanup errors are logged; no automatic retry. Future pages must supply all reference checks for their owned folders and never accept arbitrary existing paths. Original assets container is untouched.

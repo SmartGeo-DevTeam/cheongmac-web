@@ -1,0 +1,2 @@
+# UUID image migration
+New uploads already use randomUUID() in blob.server.ts. Stop all writers before running migration. Run PNG cleanup first (it expects legacy hash names). Run UUID script dry run then --apply. Journal in Downloads permits recovery; retain until verified. Only known legacy slide WebP paths are migrated, shared references preserved. Do not rerun historical content migration. No recompression.

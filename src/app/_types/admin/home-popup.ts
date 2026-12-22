@@ -1,0 +1,1 @@
+export type HomePopup = { id: string; title: string; lines: string[]; background_color: string; icon: string; sort_order: number | null; link_url: string; is_active: boolean; created_at: string; starts_on: string | null; ends_on: string | null; updated_at: string };

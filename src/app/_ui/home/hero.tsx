@@ -1,6 +1,7 @@
 'use client';
 
 import { openMacGptSearch } from '@/app/_components/site/mac-gpt-search';
+import type { CoverPopup, CoverSlide } from '@/app/_types/home/hero';
 import { useViewport } from '@/app/_providers/viewport-provider';
 import { AnimatePresence, motion } from 'framer-motion';
 import Image from 'next/image';
@@ -34,52 +35,6 @@ const mobileStackTransition = {
   mass: 0.9,
 } as const;
 
-type CoverPopup = {
-  id: string;
-  title: string;
-  lines: string[];
-  bgClassName: string;
-  icon: string;
-  desktopOrder: number;
-  mobileOrder: number;
-};
-
-const COVER_POPUPS: CoverPopup[] = [
-  {
-    id: 'may-clinic',
-    title: '5월 진료 안내',
-    lines: ['5월 1일 (금) 노동절 정상진료', '5월 25일 (월) 대체공휴일 휴진'],
-    bgClassName: 'bg-[#3270C3]',
-    icon: '➕',
-    desktopOrder: 1,
-    mobileOrder: 1,
-  },
-  {
-    id: 'same-day-green',
-    title: '당일 진료 접수 안내',
-    lines: [
-      '오전 11시까지 / 오후 4시까지',
-      '접수하시면 당일 진료가 가능합니다.',
-    ],
-    bgClassName: 'bg-[#767E93]',
-    icon: '🗓️',
-    desktopOrder: 2,
-    mobileOrder: 3,
-  },
-  {
-    id: 'same-day-blue',
-    title: '당일 진료 접수 안내',
-    lines: [
-      '오전 11시까지 / 오후 4시까지',
-      '접수하시면 당일 진료가 가능합니다.',
-    ],
-    bgClassName: 'bg-[#4F8D76]',
-    icon: '🗓️',
-    desktopOrder: 3,
-    mobileOrder: 2,
-  },
-];
-
 function getLocalDateKey() {
   const now = new Date();
   const year = now.getFullYear();
@@ -89,11 +44,11 @@ function getLocalDateKey() {
   return `${year}-${month}-${date}`;
 }
 
-function getOrderedPopups(dismissedIds: string[], mode: 'desktop' | 'mobile') {
+function getOrderedPopups(popups: CoverPopup[], dismissedIds: string[], mode: 'desktop' | 'mobile') {
   const dismissedSet = new Set(dismissedIds);
   const orderKey = mode === 'desktop' ? 'desktopOrder' : 'mobileOrder';
 
-  return [...COVER_POPUPS]
+  return [...popups]
     .filter((popup) => !dismissedSet.has(popup.id))
     .sort((a, b) => a[orderKey] - b[orderKey])
     .slice(0, 3);
@@ -111,11 +66,12 @@ function PopupCard({
   return (
     <Link
       target="_blank"
-      href={`/`}
+      href={popup.linkUrl}
+      rel="noopener noreferrer"
+      style={{ backgroundColor: popup.backgroundColor }}
       className={[
         'relative pl-3.5 pr-8.5 py-3.5 rounded-[20px] flex items-center gap-5',
         'xl:pl-5 xl:pr-16 xl:py-5 xl:gap-8',
-        popup.bgClassName,
       ].join(' ')}
     >
       <span
@@ -162,9 +118,11 @@ function PopupCard({
 }
 
 function HomeCoverPopups({
+  popups,
   isMobile,
   onMobilePopupsClosed,
 }: {
+  popups: CoverPopup[];
   isMobile: boolean;
   onMobilePopupsClosed: () => void;
 }) {
@@ -184,13 +142,13 @@ function HomeCoverPopups({
     useState(false);
 
   const desktopPopups = useMemo(
-    () => getOrderedPopups(dismissedIds, 'desktop'),
-    [dismissedIds],
+    () => getOrderedPopups(popups, dismissedIds, 'desktop'),
+    [popups, dismissedIds],
   );
 
   const mobilePopups = useMemo(
-    () => getOrderedPopups(dismissedIds, 'mobile'),
-    [dismissedIds],
+    () => getOrderedPopups(popups, dismissedIds, 'mobile'),
+    [popups, dismissedIds],
   );
 
   useEffect(() => {
@@ -227,9 +185,9 @@ function HomeCoverPopups({
     const hiddenDate = window.localStorage.getItem(HOME_POPUP_HIDE_KEY);
 
     if (hiddenDate === getLocalDateKey()) {
-      setDismissedIds(COVER_POPUPS.map((popup) => popup.id));
+      setDismissedIds(popups.map((popup) => popup.id));
     }
-  }, []);
+  }, [popups]);
 
   useEffect(() => {
     if (
@@ -381,7 +339,7 @@ function HomeCoverPopups({
 
   const handleHideToday = () => {
     window.localStorage.setItem(HOME_POPUP_HIDE_KEY, getLocalDateKey());
-    setDismissedIds(COVER_POPUPS.map((popup) => popup.id));
+    setDismissedIds(popups.map((popup) => popup.id));
   };
 
   if (desktopPopups.length === 0 && mobilePopups.length === 0) {
@@ -568,7 +526,7 @@ function HomeCoverPopups({
   );
 }
 
-export default function HomeHero() {
+export default function HomeHero({ popups, slides }: { popups: CoverPopup[]; slides: CoverSlide[] }) {
   const { isMobile } = useViewport();
 
   const swiperRef = useRef<SwiperType | null>(null);
@@ -594,13 +552,13 @@ export default function HomeHero() {
       return;
     }
 
-    setCanStartSwiperAutoplay(false);
-  }, [isMobile]);
+    setCanStartSwiperAutoplay(popups.length === 0);
+  }, [isMobile, popups.length]);
 
   useEffect(() => {
     const swiper = swiperRef.current;
 
-    if (!swiper?.autoplay) return;
+    if (!swiper?.autoplay || slides.length < 2) return;
 
     if (canStartSwiperAutoplay) {
       swiper.autoplay.start();
@@ -608,7 +566,7 @@ export default function HomeHero() {
     }
 
     swiper.autoplay.stop();
-  }, [canStartSwiperAutoplay]);
+  }, [canStartSwiperAutoplay, slides.length]);
 
   return (
     <section
@@ -618,18 +576,19 @@ export default function HomeHero() {
           initialCoverHeight === null ? '78vh' : `${initialCoverHeight}px`,
       }}
     >
-      <Swiper
+      {slides.length > 0 ? <Swiper
         modules={[Autoplay, Pagination]}
         spaceBetween={isMobile ? 8 : 0}
         slidesPerView={1}
-        loop
+        loop={slides.length > 1}
         pagination={{
           clickable: true,
+          enabled: slides.length > 1,
         }}
-        autoplay={{
+        autoplay={slides.length > 1 ? {
           delay: 5000,
           disableOnInteraction: false,
-        }}
+        } : false}
         onSwiper={(swiper) => {
           swiperRef.current = swiper;
 
@@ -650,103 +609,35 @@ export default function HomeHero() {
         [&_.swiper-pagination-bullet]:h-3!
         "
       >
-        <SwiperSlide>
-          <div
-            className="relative px-5 pb-[5%] w-full h-full flex flex-col justify-center items-center rounded-[20px] bg-[url('/assets/images/home-cover-mobile-1.png')] bg-cover bg-center bg-no-repeat
-            xl:pb-[6%] xl:rounded-none xl:bg-[url('/assets/images/home-cover-desktop-1.png')]"
-          >
-            <div
-              className="order-1 flex flex-col items-center text-4xl leading-[125%] text-white [text-shadow:0_1px_5px_rgba(25,39,66,0.6)]
-              xl:order-2 xl:mt-14 xl:flex-row xl:gap-1.75 xl:text-6xl"
-            >
-              <p>혈관의 모든 정답,</p>
-              <p className="font-extrabold">청맥에 있습니다</p>
-            </div>
-
-            <div
-              className="order-2 mt-5 flex flex-col items-center leading-[150%] break-keep text-center text-[15px] text-white [text-shadow:0_1px_5px_rgba(25,39,66,0.6)]
-              xl:order-3 xl:gap-1 xl:text-2xl"
-            >
-              <p>더 스마트해진 혈관 특화 의료 혁신의 시작.</p>
-              <p>증상부터 치료까지 AI가 빠르고 정확한 길을 안내합니다.</p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => openMacGptSearch()}
-              className="order-3 mt-5 px-3 py-[4.5px] flex items-center gap-1.5 rounded-full bg-white border border-white font-semibold text-[15px] text-black shadow-[0_0_20px_2px_#FF7740]
-              xl:order-1 xl:mt-0 xl:text-lg"
-            >
-              <Image
-                src={'/assets/effects/sparkle.gif'}
-                alt="sparkle"
-                width={22}
-                height={22}
-                unoptimized
-              />
-              <span>맥GPT에게 물어보기→</span>
-            </button>
-          </div>
-        </SwiperSlide>
-
-        <SwiperSlide>
-          <div
-            className="relative px-5 pb-[5%] flex h-full w-full flex-col items-center justify-center rounded-[20px] bg-[url('/assets/images/home-cover-mobile-1.png')] bg-cover bg-center bg-no-repeat
-            xl:pb-[3%] xl:rounded-none xl:bg-[url('/assets/images/home-cover-desktop-2.png')]"
-          >
-            <div className="flex flex-col items-center text-4xl leading-[125%] text-white [text-shadow:0_1px_5px_rgba(25,39,66,0.6)] xl:flex-row xl:gap-1.75 xl:text-6xl">
-              <p>혈관을 잘 아는 의사,</p>
-              <p className="font-extrabold">청맥에 있습니다</p>
-            </div>
-
-            <div
-              className="mt-5 flex flex-col items-center leading-[150%] break-keep text-center text-[15px] text-white [text-shadow:0_1px_5px_rgba(25,39,66,0.6)]
-              xl:text-2xl"
-            >
-              <p>오직 혈관질환에 집중한 전문의 협진으로</p>
-              <p>깊이 있는 진료, 정밀한 치료를 약속드립니다.</p>
-            </div>
-
-            <Link
-              target="_blank"
-              href="/"
-              className="mt-3 rounded-full border border-white px-4 py-1 text-[15px] text-white [text-shadow:0_1px_5px_rgba(25,39,66,0.6)] xl:mt-6 xl:text-lg"
-            >
-              맞춤 의료진 찾기→
-            </Link>
-          </div>
-        </SwiperSlide>
-
-        <SwiperSlide>
-          <div
-            className="relative px-5 pb-[5%] flex h-full w-full flex-col items-center justify-center rounded-[20px] bg-[url('/assets/images/home-cover-mobile-1.png')] bg-cover bg-center bg-no-repeat
-            xl:pb-[3%] xl:rounded-none xl:bg-[url('/assets/images/home-cover-desktop-3.png')]"
-          >
-            <div className="flex flex-col items-center text-4xl leading-[125%] text-white [text-shadow:0_1px_5px_rgba(25,39,66,0.6)] xl:flex-row xl:gap-1.75 xl:text-6xl">
-              <p>대한정맥학회도</p>
-              <p className="font-extrabold">인정한 청맥의 전문성</p>
-            </div>
-
-            <div
-              className="mt-5 flex flex-col items-center leading-[150%] break-keep text-center text-[15px] text-white [text-shadow:0_1px_5px_rgba(25,39,66,0.6)]
-              xl:text-2xl"
-            >
-              <p>2026 대한정맥학회 학술연구비 지원 대상 선정!</p>
-              <p>차별화된 전문성으로 혈관 진료의 발전을 선도합니다.</p>
-            </div>
-
-            <Link
-              target="_blank"
-              href="/"
-              className="mt-3 rounded-full border border-white px-4 py-1 text-[15px] text-white [text-shadow:0_1px_5px_rgba(25,39,66,0.6)] xl:mt-6 xl:text-lg"
-            >
-              자세히 보기→
-            </Link>
-          </div>
-        </SwiperSlide>
-      </Swiper>
+        {slides.map((slide, index) => {
+          const macgpt = slide.actionType === 'macgpt';
+          return (
+            <SwiperSlide key={slide.id}>
+              <div className={`relative px-5 pb-[5%] flex h-full w-full flex-col items-center justify-center rounded-[20px] isolate overflow-hidden bg-[#192742] xl:rounded-none ${macgpt ? 'xl:pb-[6%]' : 'xl:pb-[3%]'}`}>
+                <picture className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+                  <source media="(min-width: 1280px)" srcSet={slide.desktopUrl} />
+                  {/* Already optimized WebP; keep the publication-aware resource URL. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={slide.mobileUrl} alt="" className="size-full object-cover object-center" loading="eager" fetchPriority={index === 0 ? 'high' : 'low'} decoding="async" />
+                </picture>
+                <div className={`flex flex-col items-center text-4xl leading-[125%] text-white [text-shadow:0_1px_5px_rgba(25,39,66,0.6)] xl:flex-row xl:gap-1.75 xl:text-6xl ${macgpt ? 'order-1 xl:order-2 xl:mt-14' : ''}`}>
+                  <p>{slide.title}</p><p className="font-extrabold">{slide.titleHighlight}</p>
+                </div>
+                <div className={`mt-5 flex flex-col items-center leading-[150%] break-keep text-center text-[15px] text-white [text-shadow:0_1px_5px_rgba(25,39,66,0.6)] xl:text-2xl ${macgpt ? 'order-2 xl:order-3 xl:gap-1' : ''}`}>
+                  {slide.lines.map((line, index) => <p key={index}>{line}</p>)}
+                </div>
+                {macgpt ? <button type="button" onClick={() => openMacGptSearch()} className="order-3 mt-5 px-3 py-[4.5px] flex items-center gap-1.5 rounded-full bg-white border border-white font-semibold text-[15px] text-black shadow-[0_0_20px_2px_#FF7740] xl:order-1 xl:mt-0 xl:text-lg">
+                  <Image src="/assets/effects/sparkle.gif" alt="sparkle" width={22} height={22} unoptimized />
+                  <span>{slide.actionLabel}</span>
+                </button> : <Link target="_blank" rel="noopener noreferrer" href={slide.linkUrl} className="mt-3 rounded-full border border-white px-4 py-1 text-[15px] text-white [text-shadow:0_1px_5px_rgba(25,39,66,0.6)] xl:mt-6 xl:text-lg">{slide.actionLabel}</Link>}
+              </div>
+            </SwiperSlide>
+          );
+        })}
+      </Swiper> : <div className="h-full w-full rounded-[20px] bg-[#192742] xl:rounded-none" />}
 
       <HomeCoverPopups
+        popups={popups}
         isMobile={isMobile}
         onMobilePopupsClosed={handleMobilePopupsClosed}
       />

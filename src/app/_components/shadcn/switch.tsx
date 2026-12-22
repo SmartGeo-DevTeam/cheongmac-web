@@ -16,7 +16,7 @@ function Switch({
       data-slot="switch"
       data-size={size}
       className={cn(
-        "peer group/switch inline-flex shrink-0 items-center rounded-full border border-transparent shadow-xs transition-all outline-none focus-visible:border-cm-ring focus-visible:ring-[3px] focus-visible:ring-cm-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-[1.15rem] data-[size=default]:w-8 data-[size=sm]:h-3.5 data-[size=sm]:w-6 data-[state=checked]:bg-cm-primary data-[state=unchecked]:bg-cm-input dark:data-[state=unchecked]:bg-cm-input/80",
+        "peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent transition-all outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-cm-ring focus-visible:ring-[3px] focus-visible:ring-cm-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-cm-destructive aria-invalid:ring-[3px] aria-invalid:ring-cm-destructive/20 dark:aria-invalid:border-cm-destructive/50 dark:aria-invalid:ring-cm-destructive/40 data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] data-[state=checked]:bg-cm-primary data-[state=unchecked]:bg-cm-input dark:data-[state=unchecked]:bg-cm-input/80",
         className
       )}
       {...props}

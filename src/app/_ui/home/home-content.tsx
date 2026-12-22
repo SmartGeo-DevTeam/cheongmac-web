@@ -1,3 +1,4 @@
+import { getHomeHero } from '@/app/_lib/home/hero.server';
 // import Banners from './_sections/banners';
 import HomeBanners from './banners';
 import HomeHero from './hero';
@@ -9,10 +10,11 @@ import HomePartners from './partners';
 import HomePatientReviews from './patient-reviews';
 import HomeSpecialties from './specialties';
 
-export default function HomeContent() {
+export default async function HomeContent() {
+  const { popups, slides } = await getHomeHero();
   return (
     <>
-      <HomeHero />
+      <HomeHero popups={popups} slides={slides} />
       <HomeSpecialties />
       <HomeFeaturedDoctors />
       <HomeBanners />

@@ -1,0 +1,1 @@
+export type HomeSlide = { id:string; title:string; title_highlight:string; description_lines:string[]; desktop_asset_path:string; mobile_asset_path:string; action_type:'macgpt'|'link'; action_label:string; link_url:string|null; sort_order:number|null; is_active:boolean; created_at:string; updated_at:string };

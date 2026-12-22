@@ -4,7 +4,7 @@ import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbPage, BreadcrumbS
 import { adminNav } from '@/app/_data/admin/admin-nav';
 export default function AdminBreadcrumb() {
   const path = usePathname();
-  const group = adminNav[1];
-  const child = group.children.find(item => item.href === path);
-  return <Breadcrumb><BreadcrumbList>{child ? <><BreadcrumbItem>{group.title}</BreadcrumbItem><BreadcrumbSeparator/><BreadcrumbItem><BreadcrumbPage>{child.title}</BreadcrumbPage></BreadcrumbItem></> : <BreadcrumbItem><BreadcrumbPage>대시보드</BreadcrumbPage></BreadcrumbItem>}</BreadcrumbList></Breadcrumb>;
+  const group = adminNav.find(item => 'children' in item && item.children.some(child => child.href === path));
+  const child = group && 'children' in group ? group.children.find(item => item.href === path) : undefined;
+  return <Breadcrumb><BreadcrumbList>{child && group ? <><BreadcrumbItem>{group.title}</BreadcrumbItem><BreadcrumbSeparator/><BreadcrumbItem><BreadcrumbPage>{child.title}</BreadcrumbPage></BreadcrumbItem></> : <BreadcrumbItem><BreadcrumbPage>{path === '/admin/audit-logs' ? '변경 히스토리' : '대시보드'}</BreadcrumbPage></BreadcrumbItem>}</BreadcrumbList></Breadcrumb>;
 }

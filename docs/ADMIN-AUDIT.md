@@ -1,0 +1,2 @@
+# Audit history
+Existing member and content audit records are read through a super-admin checked service-role RPC. Future mutations must record actor, entity, ID, operation and before/after in the same DB transaction, including indirect changes. Never log secrets or raw uploaded bytes. Existing logs cannot reconstruct missing history. Email is resolved at read time; UUID is historical. Direct SQL, Azure operations, failed requests and future features without audit integration are not covered.
