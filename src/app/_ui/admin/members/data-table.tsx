@@ -11,7 +11,7 @@ import { Badge } from '@/app/_components/shadcn/badge';
 import type { Member } from '@/app/_types/admin/member';
 import RoleChangeDialog from './role-change-dialog';
 const format = (value: string | null) => value ? new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Seoul' }).format(new Date(value)) : '—';
-const columns: ColumnDef<Member>[] = [
+const memberColumns: ColumnDef<Member>[] = [
   { accessorKey: 'email', enableHiding: false, header: '이메일', cell: ({ row }) => row.original.email ?? '—' },
   { accessorKey: 'role', header: '권한', cell: ({ row }) => <Badge variant="secondary">{row.original.role === 'super_admin' ? '최고 관리자' : row.original.role === 'admin' ? '관리자' : '사용자'}</Badge> },
   { accessorKey: 'created_at', header: '가입일', cell: ({ row }) => format(row.original.created_at) },
@@ -20,6 +20,7 @@ const columns: ColumnDef<Member>[] = [
 ];
 export default function MemberDataTable({ rows, focus, query, href, page, total }: { rows: Member[]; focus: string | null; query: string; href: string; page: number; total: number }) {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+  const columns: ColumnDef<Member>[] = [{ id: "index", header: "No.", enableHiding: false, cell: ({ row }) => `${(page - 1) * 10 + row.index + 1}.` }, ...memberColumns];
   const table = useReactTable({ state: { columnVisibility }, onColumnVisibilityChange: setColumnVisibility, data: rows, columns, getCoreRowModel: getCoreRowModel(), getRowId: row => row.id, manualPagination: true });
   return <div className="w-full min-w-0">
     <div className="flex flex-wrap items-center gap-2 py-4">

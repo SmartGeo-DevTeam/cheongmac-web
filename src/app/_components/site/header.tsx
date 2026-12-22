@@ -6,8 +6,8 @@ import {
 } from '@/app/_components/site/mac-gpt-search';
 import {
   getNavigationHref,
-  getPrimaryNavigation,
 } from '@/app/_lib/navigation/navigation-tree';
+import { useSiteNavigation } from '@/app/_providers/navigation-provider';
 import { useScrollDirection } from '@/app/_providers/scroll-direction-provider';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -36,7 +36,7 @@ export default function SiteHeader() {
     'null',
   );
 
-  const primaryNavigation = getPrimaryNavigation();
+  const primaryNavigation = useSiteNavigation();
 
   const hoveredPrimary = hoveredPrimaryId
     ? (primaryNavigation.find((item) => item.id === hoveredPrimaryId) ?? null)

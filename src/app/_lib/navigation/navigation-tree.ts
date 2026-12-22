@@ -58,7 +58,7 @@ export function isPublishedNavigationPath(pathname: string): boolean {
  * /community/news
  * → [병원소식, 청맥뉴스]
  */
-export function getNavigationTrail(pathname: string): NavigationItem[] {
+export function getNavigationTrail(pathname: string, navigation: NavigationItem[] = getPrimaryNavigation()): NavigationItem[] {
   const currentPath = pathname.replace(/\/+$/, '') || '/';
 
   let bestTrail: NavigationItem[] = [];
@@ -91,7 +91,7 @@ export function getNavigationTrail(pathname: string): NavigationItem[] {
     }
   }
 
-  traverse(getPrimaryNavigation());
+  traverse(navigation);
 
   return bestTrail;
 }

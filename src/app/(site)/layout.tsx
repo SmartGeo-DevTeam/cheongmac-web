@@ -1,3 +1,5 @@
+import { getSiteNavigation } from '@/app/_lib/navigation/navigation.server';
+import { NavigationProvider } from '@/app/_providers/navigation-provider';
 import SiteFooter from '@/app/_components/site/footer/section';
 import SiteHeader from '@/app/_components/site/header';
 import MacGptSearchLayer from '@/app/_components/site/mac-gpt-search';
@@ -6,8 +8,10 @@ import { ViewportProvider } from '@/app/_providers/viewport-provider';
 import Spacer from '@/app/_components/common/spacer';
 // import QuickReservationForm from '@/app/_components/site/quick-reservation-form';
 
-export default function SiteLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function SiteLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const navigation = await getSiteNavigation();
   return (
+    <NavigationProvider navigation={navigation}>
     <ViewportProvider>
       <ScrollDirectionProvider>
         <SiteHeader />
@@ -18,5 +22,6 @@ export default function SiteLayout({ children }: Readonly<{ children: React.Reac
       <main>{children}</main>
       <SiteFooter />
     </ViewportProvider>
+    </NavigationProvider>
   );
 }

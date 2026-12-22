@@ -12,56 +12,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-const specialties = [
-  {
-    title: '하지정맥류',
-    href: '/specialties/leg-varicose-veins',
-    imageSrc: '/assets/images/home-specialty-leg-varicose-veins.png',
-    alt: 'leg-varicose-veins-bg',
-  },
-  {
-    title: '동맥경화',
-    href: '/specialties/arteriosclerosis',
-    imageSrc: '/assets/images/home-specialty-arteriosclerosis.png',
-    alt: 'arteriosclerosis-bg',
-  },
-  {
-    title: '골반정맥류',
-    href: '/specialties/pelvic-varicose-veins',
-    imageSrc: '/assets/images/home-specialty-pelvic-varicose-veins.png',
-    alt: 'pelvic-varicose-veins-bg',
-  },
-  {
-    title: '정계정맥류',
-    href: '/specialties/varicocele',
-    imageSrc: '/assets/images/home-specialty-varicocele.png',
-    alt: 'varicocele-bg',
-  },
-  {
-    title: '희귀특수질환',
-    href: '/specialties/rare-special-diseases',
-    imageSrc: '/assets/images/home-specialty-rare-special-diseases.png',
-    alt: 'rare-special-diseases-bg',
-  },
-  {
-    title: '투석혈관',
-    href: '/specialties/dialysis-access',
-    imageSrc: '/assets/images/home-specialty-dialysis-access.png',
-    alt: 'dialysis-access-bg',
-  },
-  {
-    title: '고압산소치료',
-    href: '/specialties/hyperbaric-oxygen-therapy',
-    imageSrc: '/assets/images/home-specialty-hyperbaric-oxygen-therapy.png',
-    alt: 'hyperbaric-oxygen-therapy-bg',
-  },
-  {
-    title: '혈관검진',
-    href: '/specialties/vascular-screening',
-    imageSrc: '/assets/images/home-specialty-vascular-screening.png',
-    alt: 'vascular-screening-bg',
-  },
-] as const;
+import type { HomeSpecialty } from '@/app/_types/home/specialty';
 
 function SpecialtiesItem({
   index,
@@ -155,7 +106,7 @@ function SpecialtiesItem({
   );
 }
 
-export default function HomeSpecialties(): React.ReactNode {
+export default function HomeSpecialties({ specialties }: { specialties: HomeSpecialty[] }): React.ReactNode {
   const contRef = useRef<HTMLDivElement | null>(null);
 
   const { scrollYProgress } = useScroll({
@@ -299,7 +250,7 @@ export default function HomeSpecialties(): React.ReactNode {
             >
               {specialties.map((item, index) => (
                 <SpecialtiesItem
-                  key={item.title}
+                  key={item.id}
                   index={index}
                   href={item.href}
                   containerRef={contRef}
@@ -307,7 +258,7 @@ export default function HomeSpecialties(): React.ReactNode {
                 >
                   <span>{item.title}</span>
 
-                  <Image src={item.imageSrc} alt={item.alt} fill />
+                  <Image src={item.imageSrc} alt={item.alt} fill unoptimized sizes="(min-width: 1280px) 440px, 50vw" />
                 </SpecialtiesItem>
               ))}
             </ul>
