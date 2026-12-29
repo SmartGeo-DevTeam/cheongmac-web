@@ -5,7 +5,7 @@ import PageHeader from '@/app/_components/common/page-header';
 import PageTabs from '@/app/_components/common/page-tabs';
 import ContentPagination from '@/app/_components/content-list/pagination';
 import ContentListToolbar from '@/app/_components/content-list/toolbar';
-import { NEWS_ITEMS, type NewsCategory } from '@/app/_data/community/news/news';
+import { type NewsItem, type NewsCategory } from '@/app/_data/community/news/news';
 import { useViewport } from '@/app/_providers/viewport-provider';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -30,6 +30,7 @@ const LIST_PATH = '/community/news';
 const DESKTOP_PAGE_SIZE = 12;
 const MOBILE_PAGE_SIZE: Record<NewsTabId, number> = {
   all: 10,
+  news: 10,
   inside: 6,
   press: 5,
 };
@@ -62,7 +63,7 @@ function buildListUrl(filters: NewsFilters): string {
   return search ? `${LIST_PATH}?${search}` : LIST_PATH;
 }
 
-function NewsContent() {
+function NewsContent({items}:{items:NewsItem[]}) {
   const searchParams = useSearchParams();
   const { isDesktop } = useViewport();
 
@@ -88,7 +89,7 @@ function NewsContent() {
   const filteredItems = useMemo(() => {
     const keyword = filters.query.trim().toLocaleLowerCase('ko-KR');
 
-    return NEWS_ITEMS.filter((item) => {
+    return items.filter((item) => {
       if (filters.category !== 'all' && item.category !== filters.category) {
         return false;
       }
@@ -100,7 +101,7 @@ function NewsContent() {
         .toLocaleLowerCase('ko-KR')
         .includes(keyword);
     });
-  }, [filters.category, filters.query]);
+  }, [items, filters.category, filters.query]);
 
   const pageSize = isDesktop
     ? DESKTOP_PAGE_SIZE
@@ -181,6 +182,7 @@ function NewsContent() {
                           <div className="xl:relative xl:aspect-square xl:rounded-xl xl:overflow-hidden">
                             <Image
                               src={item.imageSrc}
+                                unoptimized
                               alt=""
                               fill
                               className="xl:object-cover"
@@ -222,6 +224,7 @@ function NewsContent() {
                             <div className="relative aspect-square rounded-xl overflow-hidden">
                               <Image
                                 src={item.imageSrc}
+                                unoptimized
                                 alt=""
                                 fill
                                 className="object-cover"
@@ -259,6 +262,7 @@ function NewsContent() {
                             <div className="relative aspect-335/180 rounded-xl overflow-hidden">
                               <Image
                                 src={item.imageSrc}
+                                unoptimized
                                 alt=""
                                 fill
                                 className="object-cover"
@@ -300,6 +304,7 @@ function NewsContent() {
                             <div className="relative aspect-square w-[33.3vw] rounded-lg overflow-clip">
                               <Image
                                 src={item.imageSrc}
+                                unoptimized
                                 alt=""
                                 fill
                                 className="object-cover"
@@ -314,14 +319,14 @@ function NewsContent() {
                               </p>
                               <div className="mt-auto pt-1.5 flex justify-between items-end">
                                 <div className="relative w-20 aspect-201/48 shrink-0 flex items-end">
-                                  {item.sourceLogoSrc && (
+                                  {item.sourceLogoSrc ? (
                                     <Image
                                       src={item.sourceLogoSrc}
                                       alt={`${item.source ?? '언론사'} 로고`}
                                       fill
                                       className="object-contain object-bottom-left"
                                     />
-                                  )}
+                                  ) : <span className="text-xs text-gray-600">{item.source}</span>}
                                 </div>
                                 <time
                                   dateTime={item.date.replaceAll('.', '-')}
@@ -412,13 +417,13 @@ function NewsContent() {
   );
 }
 
-export default function NewsBoard() {
+export default function NewsBoard({items}:{items:NewsItem[]}) {
   return (
     <>
       <PageHeader title="청맥뉴스" />
 
       <Suspense fallback={null}>
-        <NewsContent />
+        <NewsContent items={items} />
       </Suspense>
     </>
   );

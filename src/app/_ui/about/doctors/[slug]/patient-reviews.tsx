@@ -7,9 +7,10 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import DoctorDetailDesktopMoreLink from './desktop-more-link';
 import DoctorDetailSectionHeading from './section-heading';
 import DoctorDetailReviewCard from './review-card';
-import { reviews } from '@/app/_data/about/doctors/[slug]/reviews';
+import MaskedName from '@/app/_components/common/masked-name';
+import type {getDoctorReviews} from '@/app/_lib/community/cases/reviews.server';
 
-export default function DoctorDetailPatientReviews() {
+export default function DoctorDetailPatientReviews({reviews}:{reviews:Awaited<ReturnType<typeof getDoctorReviews>>}) {
   return (
     <section id="about-doctor-review">
       <div
@@ -22,7 +23,7 @@ export default function DoctorDetailPatientReviews() {
           className="my-5 min-w-0
             xl:my-0 xl:pl-5 xl:mr-[calc((80rem-100vw)/2)]"
         >
-          <Swiper
+          {reviews===null ? <Link className="block px-5 text-secondary" href="/signin?callbackURL=%2Fcommunity%2Fcases">로그인 후 환자 후기를 확인해 주세요.</Link> : !reviews.length ? <p className="px-5 text-secondary">등록된 후기가 없습니다.</p> : <Swiper
             className="w-full"
             slidesPerView={1.1}
             slidesOffsetBefore={20}
@@ -40,13 +41,13 @@ export default function DoctorDetailPatientReviews() {
           >
             {reviews.map((review) => (
               <SwiperSlide key={review.id}>
-                <Link href={`/`}>
+                <Link href={`/community/cases/${review.id}`}>
                   <div
                     className="relative w-full aspect-square rounded-2xl overflow-clip
                       xl:rounded-[20px]"
                   >
                     <Image
-                      src={review.image}
+                      unoptimized src={review.image}
                       alt={`${review.name} 환자 후기`}
                       fill
                       className="object-cover"
@@ -55,10 +56,8 @@ export default function DoctorDetailPatientReviews() {
 
                   <div className="mt-4 flex flex-col gap-4">
                     <DoctorDetailReviewCard label="환자정보">
-                      <span>{review.name}</span>
-                      <span>
-                        ({review.age}세 · {review.gender})
-                      </span>
+                      <MaskedName name={review.name} suffix={review.demo?'':'님'}/>
+                      {review.info&&<span>({review.info})</span>}
                     </DoctorDetailReviewCard>
 
                     <DoctorDetailReviewCard label="치료정보">{review.treatment}</DoctorDetailReviewCard>
@@ -66,7 +65,7 @@ export default function DoctorDetailPatientReviews() {
                 </Link>
               </SwiperSlide>
             ))}
-          </Swiper>
+          </Swiper>}
         </div>
       </div>
 

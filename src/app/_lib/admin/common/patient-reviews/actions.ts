@@ -5,105 +5,12 @@ import { revalidatePath } from 'next/cache';
 import { uploadManagedImage } from '@/app/_lib/images/upload.server';
 import { cleanupUnreferencedImages } from '@/app/_lib/images/cleanup.server';
 import { isRegisteredImage } from '@/app/_lib/resources/publication.server';
-import { base, kinds, imageKeys, categories, videoId, type ImageKey } from './model';
+import { base, kinds, imageKeys, videoId, type ImageKey } from './model';
 
 const uuid = /^[0-9a-f]{8}(-[a-f0-9]{4}){3}-[0-9a-f]{12}$/i;
 const cleanup = (paths: string[]) =>
   cleanupUnreferencedImages(paths, (p) => isRegisteredImage(p, false), ['patient-reviews']);
-const containers = new Set([
-  'paragraph',
-  'heading',
-  'quote',
-  'list',
-  'listitem',
-  'link',
-  'autolink',
-  'table',
-  'tablerow',
-  'tablecell',
-  'code',
-  'layout-container',
-  'layout-item',
-  'card',
-  'slot-container',
-  'collapsible-container',
-  'collapsible-title',
-  'collapsible-content',
-  'mark',
-  'review',
-]);
-const leaves = new Set([
-  'text',
-  'hashtag',
-  'emoji',
-  'pullquote',
-  'ruby',
-  'mention',
-  'specialText',
-  'code-highlight',
-  'linebreak',
-  'tab',
-  'horizontalrule',
-  'equation',
-  'image',
-  'poll',
-  'datetime',
-]);
-function safeStyle(style: unknown) {
-  if (typeof style !== 'string' || style.length > 512) return false;
-  return style
-    .split(';')
-    .every(
-      (part) =>
-        !part.trim() ||
-        /^(?:(?:background-)?color:\s*(?:#[a-f\d]{3,8}|rgba?\([0-9., %]+\)|transparent)|font-size:\s*\d{1,3}(?:\.\d+)?px|font-family:\s*["']?[\w가-힣 -]+["']?)$/i.test(
-          part.trim(),
-        ),
-    );
-}
-function parseBody(raw: string) {
-  if (!raw || Buffer.byteLength(raw) > 420 * 1024) return null;
-  try {
-    const { root } = JSON.parse(raw, (key, value) => {
-      if (['__proto__', 'constructor', 'prototype'].includes(key)) throw Error();
-      if ((key === 'style' || key === 'textStyle') && !safeStyle(value)) throw Error();
-      if (key === 'url' && (typeof value !== 'string' || !/^https?:\/\/[^\s]+$/i.test(value))) throw Error();
-      if (
-        key === 'src' &&
-        (typeof value !== 'string' || !/^data:image\/(png|jpeg|webp);base64,[a-z\d+/]+=*$/i.test(value))
-      )
-        throw Error();
-      return value;
-    });
-    let size = 0,
-      content = false;
-    function valid(n: any, depth: number): boolean {
-      if (!n || depth > 24 || ++size > 5000 || n.version !== 1) return false;
-      if (n.type === 'heading' && !/^h[1-6]$/.test(n.tag)) return false;
-      if ((n.type === 'link' || n.type === 'autolink') && !n.url) return false;
-      if (n.type === 'image' && !n.src) return false;
-      if (n.$slots && !Object.values(n.$slots).every((slot) => valid(slot, depth + 1))) return false;
-      if (depth > 0 && leaves.has(n.type)) {
-        if (n.children !== undefined) return false;
-        if (
-          ['text', 'hashtag', 'emoji', 'mention', 'ruby', 'specialText', 'code-highlight'].includes(n.type)
-        ) {
-          if (typeof n.text !== 'string') return false;
-          if (n.text.trim()) content = true;
-        }
-        return true;
-      }
-      return (
-        (depth === 0 ? n.type === 'root' : containers.has(n.type)) &&
-        Array.isArray(n.children) &&
-        n.children.every((c: unknown) => valid(c, depth + 1))
-      );
-    }
-    return valid(root, 0) && content ? { root } : null;
-  } catch {
-    return null;
-  }
-}
+import {parseBody} from '../parse-editor';
 export async function saveReview(form: FormData): Promise<{ ok: boolean; message: string }> {
   const fail = (message: string) => ({ ok: false, message });
   const access = await checkAdminAccess();
@@ -113,7 +20,7 @@ export async function saveReview(form: FormData): Promise<{ ok: boolean; message
     version = get('updated_at'),
     kind = get('kind'),
     title = get('title'),
-    category = get('category'),
+    specialty_id = get('specialty_id') || null,
     display_name = get('display_name'),
     review_date = get('review_date'),
     gender = get('gender');
@@ -122,7 +29,8 @@ export async function saveReview(form: FormData): Promise<{ ok: boolean; message
     return fail('연결 정보가 올바르지 않습니다.');
   if (
     !Object.hasOwn(kinds, kind) ||
-    !categories.includes(category) ||
+    !form.has('specialty_id') ||
+    (specialty_id !== null && !uuid.test(specialty_id)) ||
     !title ||
     title.length > 200 ||
     !/^\d{4}-\d\d-\d\d$/.test(review_date) ||
@@ -131,10 +39,10 @@ export async function saveReview(form: FormData): Promise<{ ok: boolean; message
   )
     return fail('유형, 진료분야, 제목과 일자를 확인해 주세요.');
   if (
-    (display_name !== '익명' && !/^[가-힣A-Za-z]?\*+[가-힣A-Za-z]?$/.test(display_name)) ||
+    (!display_name || /[\x00-\x1f\x7f]/.test(display_name)) ||
     display_name.length > 40
   )
-    return fail('성함은 익명 또는 김*숙처럼 가려서 입력해 주세요.');
+    return fail('성함을 1~40자로 입력해 주세요.');
   if (
     !['', '남성', '여성'].includes(gender) ||
     (get('age') && (!/^\d{1,3}$/.test(get('age')) || Number(get('age')) > 120))
@@ -175,6 +83,7 @@ export async function saveReview(form: FormData): Promise<{ ok: boolean; message
   const client = createMemberClient();
   const paths: Record<ImageKey, string | null> = {
     image_path: null,
+    motion_path: null,
     before_path: null,
     after_path: null,
     diagnostic_before_path: null,
@@ -183,7 +92,7 @@ export async function saveReview(form: FormData): Promise<{ ok: boolean; message
   if (id) {
     const { data, error } = await client
       .from('patient_reviews')
-      .select('image_path,before_path,after_path,diagnostic_before_path,diagnostic_after_path,updated_at')
+      .select('image_path,motion_path,before_path,after_path,diagnostic_before_path,diagnostic_after_path,updated_at')
       .eq('id', id)
       .maybeSingle();
     if (error || !data || data.updated_at !== version)
@@ -196,7 +105,8 @@ export async function saveReview(form: FormData): Promise<{ ok: boolean; message
     for (const key of imageKeys) {
       const file = form.get(key);
       if (file instanceof File && file.size) {
-        paths[key] = (await uploadManagedImage('patient-reviews', file, 'still')).path;
+        if (key === 'motion_path' && !['image/gif','image/png'].includes(file.type)) throw Error('GIF or PNG required');
+        paths[key] = (await uploadManagedImage('patient-reviews', file, key === 'motion_path' && file.type === 'image/gif' ? 'gif' : 'still')).path;
         fresh.push(paths[key]);
       } else if (form.has('remove_' + key)) paths[key] = null;
     }
@@ -211,10 +121,12 @@ export async function saveReview(form: FormData): Promise<{ ok: boolean; message
     p_doctors: docs,
     p_data: {
       ...paths,
+      diagnosis_ids: [...new Set(form.getAll('diagnosis_id').map(String))],
+      is_published: true,
       term_ids: [...new Set(form.getAll('term').map(String))],
       kind,
       title,
-      category,
+      specialty_id,
       review_date,
       display_name,
       age: get('age') ? Number(get('age')) : null,
@@ -233,6 +145,8 @@ export async function saveReview(form: FormData): Promise<{ ok: boolean; message
   });
   if (error) {
     if (/^22|^23|^40|^42/.test(error.code)) await cleanup(fresh);
+    if (error.code === '23503' && error.message.includes('Invalid specialty'))
+      return fail('선택한 진료분야가 비활성화되었거나 삭제되었습니다. 새로고침 후 다시 선택해 주세요.');
     return fail(
       error.code === '23503'
         ? '연결할 항목이 삭제되었습니다. 최신 목록을 확인해 주세요.'
@@ -243,6 +157,9 @@ export async function saveReview(form: FormData): Promise<{ ok: boolean; message
   }
   await cleanup(previous.filter((p) => !Object.values(paths).includes(p)));
   revalidatePath(base);
+  revalidatePath('/');
+  revalidatePath('/community/cases');
+  revalidatePath('/admin/home/reviews');
   revalidatePath('/admin/audit-logs');
   return { ok: true, message: '저장했습니다.' };
 }
@@ -257,7 +174,7 @@ export async function writeTerm(
   if (!access.ok) return { ok: false, message: '관리자 로그인을 확인해 주세요.' };
   const name = raw.trim().replace(/\s+/g, ' ');
   if (
-    !['diagnosis', 'treatment'].includes(kind) ||
+    kind !== 'treatment' ||
     (!remove && (!name || name.length > 120)) ||
     (remove && !item)
   )
@@ -283,6 +200,9 @@ export async function writeTerm(
               : '저장하지 못했습니다. 다시 시도해 주세요.',
     };
   revalidatePath(base);
+  revalidatePath('/');
+  revalidatePath('/community/cases');
+  revalidatePath('/admin/home/reviews');
   revalidatePath('/admin/audit-logs');
   return { ok: true, term: data };
 }

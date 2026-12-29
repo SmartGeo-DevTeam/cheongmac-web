@@ -5,7 +5,7 @@ import { createMemberClient } from '@/app/_lib/admin/members/privileged.server';
 import type { PublicDoctor } from '@/app/_types/clinic/public-doctor';
 
 const selection =
-  'id,slug,name,english_name,introduction,description,doctor_positions(name),doctor_qualifications(sort_order,qualifications(name)),doctor_specialties(sort_order,specialties(id,name,href)),doctor_careers(id,content,period,is_featured,sort_order),doctor_assets(asset_type,asset_path)' as const;
+  'id,youtube_ids,slug,name,english_name,introduction,description,doctor_positions(name),doctor_qualifications(sort_order,qualifications(name)),doctor_specialties(sort_order,specialties(id,name,href)),doctor_careers(id,content,period,is_featured,sort_order),doctor_assets(asset_type,asset_path)' as const;
 const ordered = <T extends { sort_order: number }>(rows: T[]) =>
   [...rows].sort((a, b) => a.sort_order - b.sort_order);
 
@@ -30,6 +30,7 @@ async function queryPublicDoctors(slug?: string): Promise<PublicDoctor[]> {
       };
       result.push({
         id: row.id,
+        youtubeIds: row.youtube_ids,
         slug: row.slug,
         name: row.name,
         englishName: row.english_name,

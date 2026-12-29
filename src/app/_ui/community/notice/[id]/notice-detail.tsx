@@ -1,3 +1,4 @@
+import ReviewBody from '@/app/_components/common/rich-body';
 import Inner from '@/app/_components/common/inner';
 import ContentDetailHeader from '@/app/_components/content-detail/header';
 import ContentDetailNavigation from '@/app/_components/content-detail/navigation';
@@ -96,7 +97,8 @@ export default function NoticeDetail({
           {detail?.image && (
             <div className={`relative`}>
               <Image
-                src={detail.image}
+                src={detail.image} width={typeof detail.image==="string"?1000:undefined} height={typeof detail.image==="string"?800:undefined}
+                unoptimized
                 alt={detail.imageAlt ?? item.title}
                 className="h-auto w-full"
               />
@@ -118,7 +120,7 @@ export default function NoticeDetail({
             className="mx-auto mt-10 flex max-w-3xl flex-col gap-6 text-center text-[14px] leading-[160%] break-keep text-primary
             xl:mt-14 xl:gap-9 xl:text-[18px]"
           >
-            {detail?.paragraphs?.length ? (
+            {detail?.rich?<ReviewBody body={detail.rich}/>:detail?.paragraphs?.length ? (
               detail.paragraphs.map((paragraph, index) => (
                 <p
                   key={`${item.id}-paragraph-${index}`}

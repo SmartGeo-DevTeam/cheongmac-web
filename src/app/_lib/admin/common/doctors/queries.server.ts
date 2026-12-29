@@ -33,7 +33,7 @@ export async function listDoctors(): Promise<Doctor[]> {
     const { data, error } = await client
       .from('doctors')
       .select(
-        'id,name,english_name,slug,position_id,introduction,description,status,sort_order,created_at,updated_at,doctor_qualifications(qualification_id,sort_order),doctor_assets(asset_type,asset_path,file_size)',
+        'id,youtube_ids,name,english_name,slug,position_id,introduction,description,status,sort_order,created_at,updated_at,doctor_qualifications(qualification_id,sort_order),doctor_assets(asset_type,asset_path,file_size)',
       )
       .neq('status', 'retired')
       .order('sort_order', { nullsFirst: false })

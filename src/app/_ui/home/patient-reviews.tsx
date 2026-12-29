@@ -1,5 +1,6 @@
 'use client';
 
+import { useMedicalFields } from '@/app/_providers/navigation-provider';
 import FadeInUp from '@/app/_components/common/fade-in-up';
 import HomeMainSectionHeading from '@/app/_ui/home/main-section-heading';
 import { ArrowRight } from 'lucide-react';
@@ -7,68 +8,38 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 
-const reviewCategories = [
-  '골반정맥류',
-  '정계정맥류',
-  '하지정맥류',
-  '자궁근종',
-  '투석혈관',
-  '당뇨발',
-] as const;
-
-const mainReview = {
-  beforeImageSrc: '/assets/images/home-review-before-1.png',
-  afterImageSrc: '/assets/images/home-review-after-1.png',
-  beforeImageAlt: 'beforeImage',
-  afterImageAlt: 'afterImage',
-  quote: '거짓말처럼 나아서 너무 신기합니다.',
-  patientName: '김*숙 님',
-  age: 34,
-  gender: '여성',
-  treatment: '레이저 정맥 폐쇄술 + 경화요법',
-  doctorName: '박용범 원장',
-  doctorImageSrc: '/assets/doctors/bak-avatar.png',
-  doctorImageAlt: 'bak',
-};
-
-const videoReviews = [
-  {
-    id: 1,
-    imageSrc: '/assets/images/home-review-patient-1.gif',
-    imageAlt: 'patient-1',
-    patientName: 'ㅇㅇㅇ님',
-    gender: '남성',
-    age: 42,
-    keywords: ['만성신부전증', '동맥경화', '관련키워드'],
-    title: '50m도 걷기 힘들었었습니다..',
-  },
-  {
-    id: 2,
-    imageSrc: '/assets/images/home-review-patient-2.gif',
-    imageAlt: 'patient-2',
-    patientName: 'ㅇㅇㅇ님',
-    gender: '남성',
-    age: 42,
-    keywords: ['만성신부전증', '동맥경화', '관련키워드'],
-    title: '50m도 걷기 힘들었었습니다..',
-  },
-  {
-    id: 3,
-    imageSrc: '/assets/images/home-review-patient-3.gif',
-    imageAlt: 'patient-3',
-    patientName: 'ㅇㅇㅇ님',
-    gender: '남성',
-    age: 42,
-    keywords: ['만성신부전증', '동맥경화', '관련키워드'],
-    title: '50m도 걷기 힘들었었습니다..',
-  },
-] as const;
-
-export default function HomePatientReviews() {
-  const [activeCategory, setActiveCategory] =
-    useState<(typeof reviewCategories)[number]>('골반정맥류');
+import type { getHomeReviewData } from '@/app/_lib/community/cases/reviews.server';
+import { UserRound } from 'lucide-react';
+import MaskedName from '@/app/_components/common/masked-name';
+type Props = Awaited<ReturnType<typeof getHomeReviewData>>;
+const placeholder = 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><rect width="600" height="600" fill="#e9eeec"/><text x="300" y="300" fill="#82908b" text-anchor="middle" font-family="sans-serif" font-size="24">NO IMAGE</text></svg>');
+const login = '/signin?callbackURL=%2Fcommunity%2Fcases';
+export default function HomePatientReviews({member,cards,motion}:Props) {
+  const { fields } = useMedicalFields();
+  const reviewCategories = fields.filter((item) => item.leaf || item.id === 'dialysis-access');
+  const [selected, setActiveCategory] = useState('');
+  const activeCategory = reviewCategories.find((item) => item.id === selected)?.id ?? reviewCategories[0]?.id;
 
   const [isAfterVisible, setIsAfterVisible] = useState(false);
+
+  const card=cards.find(c=>c.category===activeCategory);
+  const more=member?'/community/cases':login;
+  const detail=member&&card?'/community/cases/'+card.id:more;
+  const mainReview={
+    beforeImageSrc:card?.before??placeholder,
+    afterImageSrc:card?.after??placeholder,
+    beforeImageAlt:'치료 전',afterImageAlt:!member&&card?.after?'치료 후 (로그인 후 선명하게 보기)':'치료 후',
+    quote:card?.demo?card.title:card?.quote||card?.title||'등록된 치료 후기가 없습니다.',
+    patientName:card?.patient??(card?.demo?'김*숙':'익명'),
+    age:card?.age??(card?.demo?34:undefined),gender:card?.sex??(card?.demo?'여성':undefined),
+    treatment:card?.treatment??(card?.demo?'예시 치료':'미등록'),
+    doctorName:card?.doctors||(card?.demo?'예시 의료진':'미등록'),
+  };
+  const videoReviews=Array.from({length:Math.max(3,motion.length)},(_,i)=>{
+    const row=motion[i];
+    return {id:row?.id??'placeholder-'+i,imageSrc:row?.image??placeholder,imageAlt:'치료 후기 이미지',
+      keywords:row?.keywords?.length?row.keywords:['치료 후기','회원 전용','관련 키워드'],title:row?.title??'치료 후기 미리보기',href:member&&row?'/community/cases/'+row.id:more};
+  });
 
   return (
     <FadeInUp>
@@ -98,25 +69,29 @@ export default function HomePatientReviews() {
 
         <div
           className="mt-10 pl-5
-        xl:mt-8 xl:flex xl:justify-between xl:items-center"
+        xl:mt-8 xl:flex xl:min-w-0 xl:justify-between xl:items-center"
         >
           <ul
-            className="pr-5 py-1 flex items-center gap-2 rounded-[10px] bg-[#F7F7F7] whitespace-nowrap overflow-scroll
+            className="min-w-0 pr-5 py-1 flex items-center gap-2 rounded-[10px] bg-[#F7F7F7] whitespace-nowrap overflow-scroll
             "
           >
             {reviewCategories.map((category) => {
-              const isActive = activeCategory === category;
+              const isActive = activeCategory === category.id;
 
               return (
-                <li key={category}>
+                <li key={category.id}>
                   <button
                     type="button"
-                    onClick={() => setActiveCategory(category)}
+                    aria-pressed={isActive}
+                    onClick={() => {
+                      setActiveCategory(category.id);
+                      setIsAfterVisible(false);
+                    }}
                     className={`px-4 py-2 rounded-[10px] font-semibold text-[15px]
                       ${isActive ? 'bg-[#1B705B] text-white' : 'bg-transparent text-[#1B705B]'}
                       `}
                   >
-                    {category}
+                    {category.label}
                   </button>
                 </li>
               );
@@ -124,14 +99,12 @@ export default function HomePatientReviews() {
           </ul>
 
           <div
-            className="hidden
+            className="hidden shrink-0
           xl:flex"
           >
             <div className="pr-5 self-end">
               <Link
-                target="_blank"
-                rel="noopener noreferrer"
-                href={`/`}
+                href={more}
                 className="self-end
               xl:flex xl:items-center"
               >
@@ -162,7 +135,7 @@ export default function HomePatientReviews() {
           >
             <div
               className="relative w-full aspect-square
-            xl:flex xl:aspect-auto xl:h-full"
+            xl:flex xl:aspect-auto xl:h-full xl:min-h-80"
             >
               {/* Mobile: 터치 시 after 이미지 fade toggle */}
               <button
@@ -174,6 +147,7 @@ export default function HomePatientReviews() {
                 <Image
                   src={mainReview.beforeImageSrc}
                   alt={mainReview.beforeImageAlt}
+                  unoptimized
                   fill
                   className="object-cover"
                 />
@@ -181,6 +155,7 @@ export default function HomePatientReviews() {
                 <Image
                   src={mainReview.afterImageSrc}
                   alt={mainReview.afterImageAlt}
+                  unoptimized
                   fill
                   className={`object-cover transition-opacity duration-500 ease-out
                   ${isAfterVisible ? 'opacity-100' : 'opacity-0'}
@@ -198,6 +173,7 @@ export default function HomePatientReviews() {
                   <Image
                     src={mainReview.beforeImageSrc}
                     alt={mainReview.beforeImageAlt}
+                  unoptimized
                     fill
                     className="object-cover"
                   />
@@ -207,6 +183,7 @@ export default function HomePatientReviews() {
                   <Image
                     src={mainReview.afterImageSrc}
                     alt={mainReview.afterImageAlt}
+                  unoptimized
                     fill
                     className="object-cover"
                   />
@@ -233,7 +210,7 @@ export default function HomePatientReviews() {
                 className="mt-8 font-semibold text-[15px] text-white
               xl:text-2xl"
               >
-                "{mainReview.quote}"
+                {mainReview.quote}
               </p>
 
               <div
@@ -245,14 +222,10 @@ export default function HomePatientReviews() {
                 </span>
 
                 <div className="flex items-center font-medium text-white">
-                  <p>{mainReview.patientName}</p>
-                  <div className="flex items-center">
-                    <span>{`(`}</span>
-                    <span>{mainReview.age}세</span>
-                    <span>·</span>
-                    <span>{mainReview.gender}</span>
-                    <span>{`)`}</span>
-                  </div>
+                  <p>{<MaskedName name={mainReview.patientName}/>}</p>
+                  {(mainReview.age!=null||mainReview.gender)&&<div className="flex items-center">
+                    <span>({[mainReview.age!=null?mainReview.age+'세':null,mainReview.gender].filter(Boolean).join('·')})</span>
+                  </div>}
                 </div>
 
                 <span className="px-5 py-1.5 rounded-full bg-white font-bold font-sm text-[#394559]">
@@ -269,11 +242,7 @@ export default function HomePatientReviews() {
                     className="hidden relative w-11 h-11 rounded-full overflow-clip
                   xl:block"
                   >
-                    <Image
-                      src={mainReview.doctorImageSrc}
-                      alt={mainReview.doctorImageAlt}
-                      fill
-                    />
+                    <UserRound className="size-full p-2 bg-white/20" aria-hidden="true"/>
                   </div>
                 </div>
               </div>
@@ -287,15 +256,14 @@ export default function HomePatientReviews() {
                 xl:text-sm
               "
                 >
-                  * 의료법에 의거하여 치료후기는 로그인 후 열람 가능합니다.
+                  {member?(card?.demo?'화면 확인용 예시 데이터입니다.':'치료 후기 상세 내용을 확인하세요.'):'치료 후 사진과 상세 후기는 로그인 후 확인할 수 있습니다.'}
                 </p>
                 <Link
-                  target="_blank"
-                  href={`/`}
+                href={detail}
                   className="mt-3 px-15 py-2.5 inline-block rounded-full bg-[#93755B] font-bold text-white text-[15px]
                 xl:mt-5 xl:py-3 xl:text-lg"
                 >
-                  로그인
+                  {member?'자세히 보기':'로그인'}
                 </Link>
               </div>
             </div>
@@ -304,8 +272,7 @@ export default function HomePatientReviews() {
 
         <div className="mt-5 px-5">
           <Link
-            target="_blank"
-            href={`/`}
+                href={more}
             className="mx-auto py-2.5 w-8/10 flex justify-center items-center gap-1.5 rounded-full border border-[#93755B] font-semibold text-sm text-[#93755B]
           xl:hidden"
           >
@@ -320,10 +287,9 @@ export default function HomePatientReviews() {
         >
           {videoReviews.map((review, index) => (
             <Link
-              target="_blank"
-              href={`/`}
+                href={review.href}
               key={review.id}
-              className={index === 1 ? 'mt-10' : undefined}
+              className={index % 2 === 1 ? 'mt-10 shrink-0' : 'shrink-0'}
             >
               <div
                 className="relative w-50 aspect-3/4
@@ -336,15 +302,11 @@ export default function HomePatientReviews() {
                   unoptimized
                   className="rounded-xl object-cover"
                 />
-                <div className="hidden! absolute left-1/2 bottom-3 -translate-x-1/2 items-center whitespace-nowrap font-bold text-sm text-white">
-                  <span>{review.patientName}</span>
-                  <span>{review.gender}</span>
-                  <span>{review.age}세</span>
-                </div>
+
               </div>
 
               <div
-                className="mt-2 flex justify-center items-center gap-1.5
+                className="mt-2 flex flex-wrap justify-center items-center gap-1.5
               xl:mt-3"
               >
                 {review.keywords.map((keyword) => (
@@ -370,8 +332,7 @@ export default function HomePatientReviews() {
 
         <div className="mt-10 px-5">
           <Link
-            target="_blank"
-            href={`/`}
+                href={more}
             className="mx-auto py-2.5 w-8/10 flex justify-center items-center gap-1.5 rounded-full border border-[#93755B] font-semibold text-sm text-[#93755B]
           xl:hidden"
           >

@@ -1,25 +1,22 @@
+import { getMedicalFields } from '@/app/_lib/navigation/navigation.server';
 import Inner from '@/app/_components/common/inner';
 import MaskedName from '@/app/_components/common/masked-name';
 import { LockKeyhole } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { consultationCategories, type ConsultationItem } from '@/app/_data/community/consultation/consultations';
+import { type ConsultationItem } from '@/app/_data/community/consultation/consultations';
 import ConsultationSidebar from './consultation-sidebar';
 
-function ConsultationCategoryBadge({ item }: { item: ConsultationItem }) {
-  const subCategory = consultationCategories.find(
-    (category) => category.id === item.category,
-  )?.label;
+async function ConsultationCategoryBadge({ item }: { item: ConsultationItem }) {
+  const { fields } = await getMedicalFields();
+  const field = fields.find((f) => f.id === item.category);
   return (
     <span
       className="inline-block px-3 py-1 rounded-full bg-gray-50 font-semibold text-[12px]
       xl:px-5 xl:py-1.5 xl:text-[15px]
     "
     >
-      {item.primaryCategory}
-      {subCategory && item.primaryCategory !== '기타'
-        ? ` | ${subCategory}`
-        : ''}
+      {field ? [field.groupName, field.label].join(' | ') : '기타'}
     </span>
   );
 }

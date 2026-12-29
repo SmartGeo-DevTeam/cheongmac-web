@@ -3,7 +3,7 @@ import arteryBefore from '@/app/_assets/images/community/cases/artery-before.web
 import veinBefore from '@/app/_assets/images/community/cases/vein-before.webp';
 import reviewLetter from '@/app/_assets/images/community/cases/review-letter.webp';
 
-/** 치료 사례에서만 사용하는 탭·진료분야 데이터 (시설안내와 공유하지 않음). */
+/** 치료 사례 탭. */
 export const caseTabs = [
   { id: 'before-after', label: '치료 전후' },
   { id: 'reviews', label: '환자 후기' },
@@ -12,20 +12,7 @@ export const caseTabs = [
 
 export type CaseTabId = (typeof caseTabs)[number]['id'];
 
-export const caseCategories = [
-  { id: 'all', label: '전체' },
-  { id: 'varicose', label: '하지정맥류' },
-  { id: 'pelvic-vein', label: '골반정맥류' },
-  { id: 'varicocele', label: '정계정맥류' },
-  { id: 'fibroids', label: '자궁근종' },
-  { id: 'peripheral-artery', label: '하지동맥폐색증' },
-  { id: 'dialysis-access', label: '투석혈관' },
-  { id: 'diabetic-foot', label: '당뇨발' },
-  { id: 'dvt', label: '심부정맥혈전증' },
-  { id: 'other', label: '기타' },
-] as const;
-
-export type CaseCategoryId = (typeof caseCategories)[number]['id'];
+export type CaseCategoryId = string;
 export type CaseFieldId = Exclude<CaseCategoryId, 'all'>;
 
 /** 목록·상세에서 공통으로 사용하는 정보. 진료 관련 항목은 입력한 경우에만 노출합니다. */
@@ -48,6 +35,7 @@ type CasePostBase = {
 export type CasePost = CasePostBase & (
   | {
       kind: 'before-after';
+      afterImage?: ImageProps['src'];
       image: ImageProps['src'];
       imageAlt: string;
       /** 이전 데이터와의 호환용. 실제 치료 후 공개 여부는 서버 인증으로만 결정합니다. */

@@ -1,5 +1,5 @@
 import Inner from '@/app/_components/common/inner';
-import { Heart } from 'lucide-react';
+import DoctorFavorite from '@/app/_components/clinic/doctor-favorite';
 import DoctorProfileImage from '@/app/_components/clinic/doctor-profile-image';
 import DoctorPendingButton from '@/app/_components/clinic/doctor-pending-button';
 import type { PublicDoctor } from '@/app/_types/clinic/public-doctor';
@@ -60,15 +60,7 @@ export default function DoctorDetailProfile({ doctor }: { doctor: PublicDoctor }
                   className="flex items-center gap-2.5
                     xl:gap-5"
                 >
-                  <button
-                    type="button"
-                    aria-label={`${doctor.name} ${doctor.position} 관심 의료진`}
-                  >
-                    <Heart
-                      className="text-[#B2AFAC] size-6
-                        xl:size-8"
-                    />
-                  </button>
+                  <DoctorFavorite id={doctor.id} name={doctor.name} size="size-6 xl:size-8"/>
                   <DoctorPendingButton
                     className="px-5 py-2 rounded-full bg-orange-500 font-bold text-white text-[14px]
                       xl:px-10 xl:py-3 xl:text-[20px]"

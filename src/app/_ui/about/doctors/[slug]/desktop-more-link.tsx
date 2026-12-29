@@ -6,8 +6,9 @@ import { doctorSectionHeader } from '@/app/_data/about/doctors/[slug]/section-he
 type DoctorSectionType = keyof typeof doctorSectionHeader;
 
 export default function DoctorDetailDesktopMoreLink({
-  type,
+  type, destination,
 }: {
+  destination?: string;
   type: DoctorSectionType;
 }) {
   const { buttonText, href } = doctorSectionHeader[type];
@@ -15,7 +16,7 @@ export default function DoctorDetailDesktopMoreLink({
   return (
     <Inner>
       <Link
-        href={href}
+        href={destination??href} target={destination?"_blank":undefined} rel={destination?"noopener noreferrer":undefined}
         className="hidden
           xl:mt-6 xl:flex xl:justify-end xl:items-center xl:gap-2 xl:text-accent font-bold text-[20px]"
       >

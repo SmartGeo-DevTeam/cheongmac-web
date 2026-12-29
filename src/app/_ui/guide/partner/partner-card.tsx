@@ -5,17 +5,10 @@ import type { PartnerItem } from '@/app/_types/guide/partner';
 
 export default function PartnerCard({ item }: { item: PartnerItem }) {
   return (
-    <Link href={item.websiteHref! || '/'}>
-      {/* 협약기관 카드 이미지 */}
-      <div className="relative aspect-410/260 rounded-xl overflow-clip">
-        <Image
-          src={item.imageSrc}
-          alt={`${item.name} 전경`}
-          fill
-          className="object-cover"
-        />
+    <article>
+      <div className="relative aspect-410/260 rounded-xl overflow-clip border border-default">
+        {(item.photo||item.imageSrc)?<Image unoptimized src={item.photo||item.imageSrc} alt={item.name} fill className={item.photo?'object-cover':'object-contain p-5'}/>:<span className="absolute inset-0 flex items-center justify-center">{item.name}</span>}
       </div>
-
       {/* 협약기관 정보 */}
       <div
         className="mt-4 px-2
@@ -35,11 +28,11 @@ export default function PartnerCard({ item }: { item: PartnerItem }) {
               item.name
             )}
           </h3>
-          <Home
+          {item.websiteHref&&<Home
             aria-hidden="true"
             className="size-4.5
             xl:size-6"
-          />
+          />}
         </div>
 
         {/* 협약내용 및 전화번호 */}
@@ -53,9 +46,9 @@ export default function PartnerCard({ item }: { item: PartnerItem }) {
           "
         >
           <span>협약내용</span>
-          <p>{item.description}</p>
+          <p>{item.description||'—'}</p>
           <span>전화번호</span>
-          <p className="font-bold">{item.phone}</p>
+          <p className="font-bold">{item.phone||'—'}</p>
         </div>
 
         {/* 협약 내용 키워드 */}
@@ -76,6 +69,6 @@ export default function PartnerCard({ item }: { item: PartnerItem }) {
           </ul>
         )}
       </div>
-    </Link>
+    </article>
   );
 }

@@ -26,7 +26,7 @@ export default function ClinicCaseItem({
         xl:bg-[#F2F4F6]"
     >
       <div className="relative aspect-319/196 overflow-hidden">
-        <Image
+        <Image unoptimized={typeof post.image==='string'&&post.image.startsWith('/api/resources/patient-reviews/')}
           src={post.image}
           alt={post.imageAlt}
           fill

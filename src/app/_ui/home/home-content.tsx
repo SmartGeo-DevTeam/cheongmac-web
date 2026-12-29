@@ -8,12 +8,14 @@ import HomeFeaturedDoctors from './featured-doctors';
 import HomeHospitalInfo from './hospital-info';
 import HomeBrandMarquee from './brand-marquee';
 import HomeNoticeBanners from './notice-banners';
+import {getPartners} from '@/app/_lib/admin/common/organizations/queries.server';
 import HomePartners from './partners';
+import { getHomeReviewData } from '@/app/_lib/community/cases/reviews.server';
 import HomePatientReviews from './patient-reviews';
 import HomeSpecialties from './specialties';
 
 export default async function HomeContent() {
-  const [{ popups, slides }, specialties, doctors] = await Promise.all([getHomeHero(), getHomeSpecialties(), getPublicDoctors()]);
+  const [{ popups, slides }, specialties, doctors, reviews, partners] = await Promise.all([getHomeHero(), getHomeSpecialties(), getPublicDoctors(), getHomeReviewData(),getPartners()]);
   return (
     <>
       <HomeHero popups={popups} slides={slides} />
@@ -21,10 +23,10 @@ export default async function HomeContent() {
       <HomeFeaturedDoctors publicDoctors={doctors} />
       <HomeBanners />
       <HomeBrandMarquee />
-      <HomePatientReviews />
+      <HomePatientReviews {...reviews} />
       <HomeNoticeBanners />
       <HomeHospitalInfo />
-      <HomePartners />
+      <HomePartners partners={partners} />
     </>
   );
 }

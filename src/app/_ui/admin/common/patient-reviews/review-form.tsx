@@ -22,7 +22,6 @@ import { saveReview } from '@/app/_lib/admin/common/patient-reviews/actions';
 import {
   kinds,
   base,
-  categories,
   images,
   imageKeys,
   type ImageKey,
@@ -84,16 +83,19 @@ function PickField({
 
 export default function ReviewForm({
   review: r,
+  specialties,
   terms,
   doctors,
   today,
 }: {
   review?: Review;
+  specialties: Record<string,string>;
   terms: Term[];
   doctors: RelatedDoctor[];
   today: string;
 }) {
   const router = useRouter();
+  const [diagnoses,setDiagnoses]=useState((r?.patient_review_diagnoses??[]).slice().sort((a,b)=>a.position-b.position).map(d=>d.specialty_id));
   const [pool, setPool] = useState(terms);
   const [adding, setAdding] = useState(false);
   const [selected, setSelected] = useState(() => {
@@ -106,7 +108,7 @@ export default function ReviewForm({
     return { diagnosis: ids('diagnosis'), treatment: ids('treatment') };
   });
   const [kind, setKind] = useState<Kind>(r?.kind ?? 'reviews'),
-    [category, setCategory] = useState(r?.category ?? '기타'),
+    [specialtyId, setSpecialtyId] = useState(r?.specialty_id ?? 'none'),
     [gender, setGender] = useState(r?.gender ?? 'none');
   const original = r?.patient_review_doctors.map((x) => x.doctor_id) ?? [];
   const [editorReady, setEditorReady] = useState(false);
@@ -118,6 +120,11 @@ export default function ReviewForm({
     return (
       <div className="grid min-w-0 gap-2">
         <Label htmlFor={key}>{images[key]}</Label>
+        {key !== 'image_path' && key !== 'motion_path' && (
+          <p id={key + '-hint'} className="text-xs text-cm-muted-foreground">
+            {key.startsWith('diagnostic_') ? '초음파·CT·혈관조영 등 검사 화면' : '카메라로 직접 촬영한 치료 부위의 겉모습'}
+          </p>
+        )}
         {path && (
           <div className="flex items-center gap-3">
             <AdminImageThumbnail path={path} label={images[key].replace(/ 이미지$/, '')} className="size-20" />
@@ -127,7 +134,7 @@ export default function ReviewForm({
             </Label>
           </div>
         )}
-        <Input id={key} name={key} type="file" accept="image/png,image/jpeg,image/webp" />
+        <Input id={key} name={key} aria-describedby={key === 'image_path' ? undefined : key + '-hint'} type="file" accept={key === "motion_path" ? "image/png,image/gif" : "image/png,image/jpeg,image/webp"} />
       </div>
     );
   }
@@ -206,11 +213,11 @@ export default function ReviewForm({
                   onChange={(v) => setKind(v as Kind)}
                 />
                 <PickField
-                  name="category"
+                  name="specialty_id"
                   label="진료분야"
-                  value={category}
-                  options={Object.fromEntries(categories.map((x) => [x, x]))}
-                  onChange={setCategory}
+                  value={specialtyId}
+                  options={specialties}
+                  onChange={setSpecialtyId}
                 />
               </div>
               <div className="grid gap-2">
@@ -268,6 +275,10 @@ export default function ReviewForm({
                 치료 전후 사진과 검사 이미지는 환자 및 진료 정보에서 첨부해 주세요. PNG · JPG · WebP / 장당 10MB, 전체 20MB
               </p>
               {imageField('image_path')}
+              {imageField('motion_path')}
+              <p className="text-xs text-cm-muted-foreground">메인페이지에 노출할 수 있는 GIF 또는 PNG입니다. 회원에게 공개할 수 있도록 동의받은 비식별 이미지만 등록해 주세요.</p>
+              <p className="text-sm text-cm-muted-foreground">회원 전용 · 로그인한 회원만 치료 후기를 열람할 수 있습니다.</p>
+              {r?.is_demo && <p className="text-sm text-cm-muted-foreground">시안용 예시 후기입니다.</p>}
               <div className="grid gap-2">
                 <Label htmlFor="image_alt">이미지 설명</Label>
                 <Input name="image_alt" id="image_alt" maxLength={1000} defaultValue={r?.image_alt ?? ''} />
@@ -291,10 +302,10 @@ export default function ReviewForm({
                   defaultValue={r?.display_name ?? '익명'}
                   required
                   aria-describedby="masked-name"
-                  placeholder="익명 또는 김*숙"
+                  placeholder="환자 성함 또는 익명"
                 />
                 <p id="masked-name" className="text-xs text-cm-muted-foreground">
-                  실명 대신 익명 또는 김*숙처럼 가린 성함을 입력해 주세요.
+                  관리자만 전체 이름을 조회할 수 있으며 회원 화면에서는 병원 심볼로 가운데 글자를 가립니다.
                 </p>
               </div>
               <div className="grid gap-3">
@@ -323,7 +334,11 @@ export default function ReviewForm({
                 <input type="hidden" key={id} name="doctor" value={id} />
               ))}
 
-              {(['diagnosis', 'treatment'] as const).map((k) => (
+              <Choices label="진단명" ordered={false} openBelow busy={busy} values={diagnoses} onChange={setDiagnoses}
+                options={Object.entries(specialties).filter(([id])=>id!=='none').map(([id,name])=>({id,name}))}/>
+              {diagnoses.map(id=><input type="hidden" key={id} name="diagnosis_id" value={id}/>)}
+              {r?.diagnosis && <input type="hidden" name="diagnosis" value={r.diagnosis}/>}
+              {(['treatment'] as const).map((k) => (
                 <div className="grid gap-2" key={k}>
                   <Choices
                     label={termLabels[k]}

@@ -14,7 +14,7 @@ export default async function SignInPage({ searchParams }: {
   const returnTo = memberPath(callbackURL);
   const member = await signedIn();
   return (
-    <section className="flex min-h-[74svh] items-center justify-center bg-[#f6f9f8] px-4 pt-24 pb-14 xl:pt-40">
+    <section className="flex w-full min-h-[calc(100svh-8.25rem)] items-center justify-center bg-[#f6f9f8] px-4 py-8 xl:min-h-[calc(100svh-5rem)]">
       <Card className="w-full max-w-[460px] gap-7 rounded-3xl border-[#e3ebe8] bg-white px-6 py-10 text-center text-[#202521] sm:px-11">
         <div>
           <h1 className="text-[28px] font-bold">{member ? '로그인되어 있습니다' : '회원 로그인'}</h1>

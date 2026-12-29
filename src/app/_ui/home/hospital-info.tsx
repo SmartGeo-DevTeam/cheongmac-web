@@ -3,82 +3,10 @@ import HomeMainSectionHeading from '@/app/_ui/home/main-section-heading';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
-const notices = [
-  {
-    id: 1,
-    category: '공지사항',
-    date: '2026-05-22',
-    title: '5월 휴진 안내',
-    description: '5월 25일 대체공휴일 휴진 5월 25일 대체공휴일 휴진',
-    href: '/',
-  },
-  {
-    id: 2,
-    category: '연구학회',
-    date: '2026-05-22',
-    title: '박용범 원장 대한정맥학회',
-    description: '대한정맥학회 춘계대회에서 박용범원장이 ABC를 주제로 발표',
-    href: '/',
-  },
-  {
-    id: 3,
-    category: '원내소식',
-    date: '2026-05-22',
-    title: '하지정맥류 수술 50,000',
-    description: '하지정맥류 수술 50,000례 달성을 기념하여 원내 행사가 진행',
-    href: '/',
-  },
-  {
-    id: 4,
-    category: '공지사항',
-    date: '2026-05-22',
-    title: '5월 휴진 안내',
-    description: '5월 25일 대체공휴일 휴진 5월 25일 대체공휴일 휴진',
-    href: '/',
-  },
-  {
-    id: 5,
-    category: '연구학회',
-    date: '2026-05-22',
-    title: '박용범 원장 대한정맥학회',
-    description: '대한정맥학회 춘계대회에서 박용범원장이 ABC를 주제로 발표',
-    href: '/',
-  },
-  {
-    id: 6,
-    category: '연구학회',
-    date: '2026-05-22',
-    title: '박용범 원장 대한정맥학회',
-    description: '대한정맥학회 춘계대회에서 박용범원장이 ABC를 주제로 발표',
-    href: '/',
-  },
-  {
-    id: 7,
-    category: '원내소식',
-    date: '2026-05-22',
-    title: '하지정맥류 수술 50,000',
-    description: '하지정맥류 수술 50,000례 달성을 기념하여 원내 행사가 진행',
-    href: '/',
-  },
-  {
-    id: 8,
-    category: '공지사항',
-    date: '2026-05-22',
-    title: '5월 휴진 안내',
-    description: '5월 25일 대체공휴일 휴진 5월 25일 대체공휴일 휴진',
-    href: '/',
-  },
-  {
-    id: 9,
-    category: '연구학회',
-    date: '2026-05-22',
-    title: '박용범 원장 대한정맥학회',
-    description: '대한정맥학회 춘계대회에서 박용범원장이 ABC를 주제로 발표',
-    href: '/',
-  },
-] as const;
-
-export default function HomeHospitalInfo() {
+import {homeNews} from '@/app/_lib/admin/common/news/queries.server';
+export default async function HomeHospitalInfo(){
+ const notices=await homeNews();
+ if(!notices.length)return null;
   return (
     <FadeInUp>
       <section className="mt-25 xl:mt-40">
@@ -143,7 +71,7 @@ export default function HomeHospitalInfo() {
           <Link
             target="_blank"
             rel="noopener noreferrer"
-            href={`/`}
+            href="/community/notice"
             className="px-10 py-2.5 flex items-center gap-2 rounded-full bg-[#333333] text-white
           xl:text-xl"
           >

@@ -4,12 +4,30 @@ import { createMemberClient } from '@/app/_lib/admin/members/privileged.server';
 
 /** Explicit feature registry: add exact reference checks for future content types. */
 export async function isRegisteredImage(path: string, publishedOnly: boolean): Promise<boolean> {
-  if (/^patient-reviews\/[0-9a-f-]{36}\.webp$/.test(path)) {
-    if (publishedOnly) return false;
-    const {data,error}=await createMemberClient().from('patient_reviews').select('id')
-      .or(`image_path.eq.${path},before_path.eq.${path},after_path.eq.${path},diagnostic_before_path.eq.${path},diagnostic_after_path.eq.${path}`).limit(1);
-    if(error) throw new Error('Review image lookup failed');
-    return data.length>0;
+  if (/^patient-reviews\/[0-9a-f-]{36}\.(webp|gif)$/.test(path)) {
+    if(publishedOnly)return false;
+    const q=createMemberClient().from('patient_reviews').select('id').or(`image_path.eq.${path},before_path.eq.${path},after_path.eq.${path},diagnostic_before_path.eq.${path},diagnostic_after_path.eq.${path},motion_path.eq.${path}`);
+    const {data,error}=await q.limit(1);if(error)throw new Error('Review image lookup failed');return !!data.length;
+  }
+  if (/^community\/(organizations|news)\/[0-9a-f-]{36}\.webp$/.test(path)) {
+    const {data,error}=await createMemberClient().from('common_organizations').select('id,kind').or('logo_path.eq.'+path+',photo_path.eq.'+path);
+    if(error)throw Error('Organization image lookup failed');
+    if(data.length){
+      if(!publishedOnly||data.some(r=>r.kind!=='press'))return true;
+      const linked=await createMemberClient().from('community_news_content').select('id').eq('is_published',true).in('outlet_id',data.map(r=>r.id)).limit(1);
+      if(linked.error)throw Error('News reference lookup failed');
+      if(linked.data.length)return true;
+    }
+  }
+  if (/^community\/news\/[0-9a-f-]{36}\.webp$/.test(path)) {
+    let q=createMemberClient().from('community_news_content').select('id').or(`image_path.eq.${path},logo_path.eq.${path}`);
+    if(publishedOnly)q=q.eq('is_published',true);
+    const {data,error}=await q.limit(1);if(error)throw Error('Community image lookup failed');return !!data.length;
+  }
+  if (/^home\/small-banners\/[0-9a-f-]{36}\.webp$/.test(path)) {
+    let q=createMemberClient().from('home_small_banners').select('id').eq('image_path',path);
+    if(publishedOnly)q=q.eq('is_active',true);
+    const {data,error}=await q.limit(1);if(error)throw Error('Banner image lookup failed');return !!data.length;
   }
   if (/^doctors\/presentations\/[0-9a-f-]{36}\.webp$/.test(path)) {
     const client = createMemberClient();
@@ -48,4 +66,11 @@ export async function isRegisteredImage(path: string, publishedOnly: boolean): P
   const { data, error } = await query.limit(1);
   if (error) throw new Error('Resource reference lookup failed');
   return Boolean(data?.length);
+}
+
+/** Member-only images must be referenced by a published review. */
+export async function isPublishedReviewImage(path:string){
+ if(!/^patient-reviews\/[0-9a-f-]{36}\.(webp|gif)$/.test(path))return false;
+ const {data,error}=await createMemberClient().from('patient_reviews').select('id').eq('is_published',true).or(`image_path.eq.${path},before_path.eq.${path},after_path.eq.${path},diagnostic_before_path.eq.${path},diagnostic_after_path.eq.${path},motion_path.eq.${path}`).limit(1);
+ if(error)throw Error('Review image lookup failed');return !!data.length;
 }

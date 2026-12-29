@@ -1,5 +1,6 @@
 'use client';
 
+import { useMedicalFields } from '@/app/_providers/navigation-provider';
 import {
   FormField as Field,
   FormHint as FieldHint,
@@ -12,11 +13,12 @@ import {
   FormSelect as SelectField,
 } from '@/app/_components/form/form-fields';
 import { useState, type SubmitEvent } from 'react';
-import { consultationCategories } from '@/app/_data/community/consultation/consultations';
 import ConsultationTurnstileCaptcha from './turnstile-captcha';
 
 /** CAPTCHA는 서버에서 실제 검증합니다. 상담 DB 저장은 추후 연결해야 합니다. */
 export default function ConsultationForm() {
+  const { fields } = useMedicalFields();
+  const [group, setGroup] = useState('');
   const [content, setContent] = useState('');
   const [attachmentError, setAttachmentError] = useState('');
   const [notice, setNotice] = useState('');
@@ -99,25 +101,27 @@ export default function ConsultationForm() {
               <SelectField
                 id="consultation-field"
                 name="field"
-                defaultValue=""
+                value={group}
+                onChange={(e) => setGroup(e.target.value)}
                 required
               >
                 <option value="" disabled>
                   진료 영역
                 </option>
-                <option value="vein">정맥</option>
-                <option value="artery">동맥</option>
-                <option value="women">여성질환</option>
+                {fields.filter((item) => item.parent).map((item) => (
+                  <option key={item.group} value={item.group}>{item.label}</option>
+                ))}
                 <option value="other">기타</option>
               </SelectField>
               <SelectField
                 name="category"
+                key={group}
                 defaultValue=""
                 aria-label="세부 질환"
               >
                 <option value="">세부 질환 (선택)</option>
-                {consultationCategories
-                  .filter((item) => item.id !== 'all')
+                {fields
+                  .filter((item) => !item.parent && item.group === group)
                   .map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.label}

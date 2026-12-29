@@ -3,21 +3,7 @@
  * 실제 상담 기록이 아닙니다. DB 연결 시 consultationItems를 서버 조회 결과로 교체하세요.
  * private 게시글의 본문/답변 공개 여부는 반드시 서버에서 검증해야 합니다.
  */
-export const consultationCategories = [
-  { id: 'all', label: '전체' },
-  { id: 'varicose', label: '하지정맥류' },
-  { id: 'pelvic-vein', label: '골반정맥류' },
-  { id: 'varicocele', label: '정계정맥류' },
-  { id: 'fibroids', label: '자궁근종' },
-  { id: 'peripheral-artery', label: '하지동맥폐색증' },
-  { id: 'dialysis-access', label: '투석혈관' },
-  { id: 'diabetic-foot', label: '당뇨발' },
-  { id: 'dvt', label: '심부정맥혈전증' },
-  { id: 'other', label: '기타' },
-] as const;
-
-export type ConsultationCategoryId =
-  (typeof consultationCategories)[number]['id'];
+export type ConsultationCategoryId = string;
 export type ConsultationFieldId = Exclude<ConsultationCategoryId, 'all'>;
 
 export type ConsultationDoctor = {
@@ -28,7 +14,6 @@ export type ConsultationDoctor = {
 export type ConsultationItem = {
   id: number;
   category: ConsultationFieldId;
-  primaryCategory: string;
   title: string;
   author?: string;
   date: string;
@@ -52,7 +37,6 @@ export const consultationItems: ConsultationItem[] = [
   {
     id: 1,
     category: 'varicose',
-    primaryCategory: '정맥',
     title: '오래 서서 일하는데 저녁마다 다리가 무겁습니다',
     date: '2026-10-28',
     author: '강준현',
@@ -66,7 +50,6 @@ export const consultationItems: ConsultationItem[] = [
   {
     id: 2,
     category: 'other',
-    primaryCategory: '기타',
     title: '하지동맥폐색, 하지정맥류 악화',
     date: '2026-10-28',
     author: '강준현',
@@ -81,7 +64,6 @@ export const consultationItems: ConsultationItem[] = [
   {
     id: 3,
     category: 'dvt',
-    primaryCategory: '동맥',
     title: '한쪽 다리만 붓는데 검사를 받아야 할까요?',
     date: '2026-10-28',
     author: '강준현',
@@ -94,7 +76,6 @@ export const consultationItems: ConsultationItem[] = [
   {
     id: 4,
     category: 'varicocele',
-    primaryCategory: '정맥',
     title: '정계정맥류 수술 비용이 궁금합니다',
     date: '2026-10-28',
     author: '강준현',
@@ -108,7 +89,6 @@ export const consultationItems: ConsultationItem[] = [
   {
     id: 5,
     category: 'fibroids',
-    primaryCategory: '여성질환',
     title: '자궁근종색전술 치료 가능한가요?',
     date: '2026-10-28',
     author: '강준현',
@@ -121,7 +101,6 @@ export const consultationItems: ConsultationItem[] = [
   {
     id: 6,
     category: 'other',
-    primaryCategory: '기타',
     title: '하지동맥폐색, 하지정맥류 악화',
     date: '2026-10-28',
     author: '강준현',
@@ -131,7 +110,6 @@ export const consultationItems: ConsultationItem[] = [
   {
     id: 7,
     category: 'varicose',
-    primaryCategory: '정맥',
     title: '비용 문의',
     date: '2026-10-28',
     author: '강준현',
@@ -144,7 +122,6 @@ export const consultationItems: ConsultationItem[] = [
   {
     id: 8,
     category: 'pelvic-vein',
-    primaryCategory: '정맥',
     title: '골반 통증과 정맥류 검사에 대해 문의드립니다',
     date: '2026-10-25',
     author: '강준현',
@@ -156,7 +133,6 @@ export const consultationItems: ConsultationItem[] = [
   {
     id: 9,
     category: 'peripheral-artery',
-    primaryCategory: '동맥',
     title: '걸을 때 종아리가 아픈데 혈관 검사가 필요할까요?',
     date: '2026-10-23',
     author: '강준현',
@@ -168,7 +144,6 @@ export const consultationItems: ConsultationItem[] = [
   {
     id: 10,
     category: 'dialysis-access',
-    primaryCategory: '동맥',
     title: '투석혈관 협착 검사는 어떻게 진행되나요?',
     date: '2026-10-20',
     author: '강준현',
@@ -180,7 +155,6 @@ export const consultationItems: ConsultationItem[] = [
   {
     id: 11,
     category: 'diabetic-foot',
-    primaryCategory: '동맥',
     title: '당뇨발 혈액순환 검사를 받아야 할까요?',
     date: '2026-10-18',
     author: '강준현',
@@ -192,7 +166,6 @@ export const consultationItems: ConsultationItem[] = [
   {
     id: 12,
     category: 'varicose',
-    primaryCategory: '정맥',
     title: '압박스타킹은 언제 착용하는 것이 좋나요?',
     date: '2026-10-15',
     author: '강준현',
@@ -204,7 +177,6 @@ export const consultationItems: ConsultationItem[] = [
   {
     id: 13,
     category: 'dvt',
-    primaryCategory: '정맥',
     title: '다리 부종이 오래 지속되어 걱정입니다',
     date: '2026-10-12',
     author: '강준현',
@@ -214,7 +186,6 @@ export const consultationItems: ConsultationItem[] = [
   {
     id: 14,
     category: 'varicose',
-    primaryCategory: '정맥',
     title: '하지정맥류 검사 예약 전에 궁금한 점이 있습니다',
     date: '2026-10-10',
     author: '강준현',
@@ -226,7 +197,6 @@ export const consultationItems: ConsultationItem[] = [
   {
     id: 15,
     category: 'fibroids',
-    primaryCategory: '여성질환',
     title: '자궁근종 치료 후 일상 복귀까지 얼마나 걸리나요?',
     date: '2026-10-07',
     author: '강준현',

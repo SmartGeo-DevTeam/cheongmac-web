@@ -8,7 +8,6 @@ import ClinicSymptomComparison from '@/app/_components/clinic/symptom-comparison
 import ClinicTreatments from '@/app/_components/clinic/treatments/section';
 import Breadcrumb from '@/app/_components/common/breadcrumb';
 import PageHeader from '@/app/_components/common/page-header';
-import { caseCategories } from '@/app/_data/community/cases/cases';
 import { occlusionCasePreviews } from '@/app/_data/vascular/arterial/occlusion/cases/featured';
 import {
   occlusionFaqMedia,
@@ -29,10 +28,6 @@ import { isPublishedNavigationPath } from '@/app/_lib/navigation/navigation-tree
 import OcclusionDiagnostics from '@/app/_ui/vascular/arterial/occlusion/diagnostics/section';
 import OcclusionMechanism from '@/app/_ui/vascular/arterial/occlusion/mechanism/section';
 import { notFound } from 'next/navigation';
-
-const categoryLabel =
-  caseCategories.find((category) => category.id === 'peripheral-artery')
-    ?.label ?? '하지동맥폐색증';
 
 export default function VascularArterialOcclusionPage() {
   if (!isPublishedNavigationPath('/vascular/arterial/occlusion')) notFound();
@@ -92,7 +87,6 @@ export default function VascularArterialOcclusionPage() {
       <ClinicCases
         id="vascular-arterial-occlusion-cases"
         items={occlusionCasePreviews}
-        categoryLabel={categoryLabel}
         title={
           <>
             무거웠던 일상에서
@@ -104,7 +98,7 @@ export default function VascularArterialOcclusionPage() {
           </>
         }
         description={<>※ 치료 경과는 개인에 따라서 달라질 수 있습니다.</>}
-        moreHref="/community/cases?tab=before-after&category=peripheral-artery"
+        categoryId="peripheral-artery"
       />
 
       {/* 공통 - 치료법 */}

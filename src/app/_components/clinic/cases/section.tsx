@@ -1,3 +1,6 @@
+import { getMemberReviews, noImage } from '@/app/_lib/community/cases/reviews.server';
+import { signedIn } from '@/app/_lib/auth/member.server';
+import { getMedicalFields } from '@/app/_lib/navigation/navigation.server';
 import ClinicLinkButton from '@/app/_components/clinic/link-button';
 import SectionHeading from '@/app/_components/clinic/section-heading';
 import Inner from '@/app/_components/common/inner';
@@ -8,38 +11,44 @@ import ClinicCasesCarousel from './carousel';
 type ClinicCasesProps = {
   id: string;
   items: readonly ClinicCasePreview[];
-  categoryLabel: string;
+  categoryId: string;
   title: ReactNode;
   description?: ReactNode;
-  moreHref: string;
 };
 
 /** 동맥·정맥 상세 페이지가 공유하는 치료사례 섹션. */
-export default function ClinicCases({
+export default async function ClinicCases({
   id,
-  items,
-  categoryLabel,
+  items: _items,
+  categoryId,
   title,
   description,
-  moreHref,
 }: ClinicCasesProps) {
+  const { fields } = await getMedicalFields();
+  const categoryLabel = fields.find((item) => item.id === categoryId)?.label;
+  if (!categoryLabel) return null;
+  const member=await signedIn();
+  const moreHref = '/community/cases?tab=before-after&category=' + categoryId;
+  const records=member?(await getMemberReviews()).filter(r=>r.post.category===categoryId&&r.post.kind!=='interviews').slice(0,3):[];
+  const items:ClinicCasePreview[]=records.map(({post})=>({id:post.id,href:'/community/cases/'+post.id,title:post.title,description:post.description,image:post.kind==='interviews'?noImage:post.image,imageAlt:'치료 사례 이미지',patient:post.patient,age:post.age,sex:post.sex}));
+  if(!member)items.push({id:categoryId,href:'/signin?callbackURL=%2Fcommunity%2Fcases',title:categoryLabel+' 치료 사례',description:'회원 로그인 후 확인하실 수 있습니다.',image:noImage,imageAlt:'이미지 없음'});
   return (
     <section id={id}>
       <Inner>
         <SectionHeading
           mtVariant="lg"
-          label="Cases · 실제 치료 사례"
+          label="Cases · 치료 사례"
           labelVariant="disabled"
           title={title}
           description={description}
         />
       </Inner>
 
-      <ClinicCasesCarousel
+      {items.length>0&&<ClinicCasesCarousel
         id={id}
         items={items}
         categoryLabel={categoryLabel}
-      />
+      />}
 
       <Inner>
         <div

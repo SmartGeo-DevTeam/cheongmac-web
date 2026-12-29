@@ -66,7 +66,6 @@ export default function VascularVenousThrombosisPage() {
       <ClinicCases
         id="vascular-venous-thrombosis-cases"
         items={thrombosisCasePreviews}
-        categoryLabel="심부정맥혈전증"
         title={
           <>
             심부정맥혈전증 치료 과정,
@@ -75,7 +74,7 @@ export default function VascularVenousThrombosisPage() {
           </>
         }
         description={<>※ 치료 경과는 개인에 따라서 달라질 수 있습니다.</>}
-        moreHref="/community/cases?tab=before-after&category=dvt"
+        categoryId="dvt"
       />
 
       {/* 공통 - 치료법 */}

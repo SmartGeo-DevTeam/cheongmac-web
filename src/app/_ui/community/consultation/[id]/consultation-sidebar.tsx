@@ -1,19 +1,11 @@
+import { getMedicalFields } from '@/app/_lib/navigation/navigation.server';
 import { ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import type { ConsultationFieldId } from '@/app/_data/community/consultation/consultations';
 
-/** 디자인 참고용 추천 콘텐츠. 실제 상세 연결은 콘텐츠 API 도입 시 교체합니다. */
-const recommendations = [
-  { label: '하지정맥류', category: 'varicose' },
-  { label: '정계정맥류', category: 'varicocele' },
-  { label: '골반정맥류', category: 'pelvic-vein' },
-] as const satisfies ReadonlyArray<{
-  label: string;
-  category: ConsultationFieldId;
-}>;
-
-export default function ConsultationSidebar() {
+export default async function ConsultationSidebar() {
+  const { fields } = await getMedicalFields();
+  const recommendations = fields.filter((f) => !f.parent).slice(0, 3);
   return (
     <>
       <section
@@ -43,9 +35,9 @@ export default function ConsultationSidebar() {
           xl:mt-5"
         >
           {recommendations.map((item) => (
-            <li key={item.category}>
+            <li key={item.id}>
               <Link
-                href={`/community/consultation?category=${item.category}`}
+                href={`/community/consultation?category=${item.id}`}
                 className="px-5 py-4 flex justify-between items-center rounded-lg bg-subtle font-medium text-[18px]
                 xl:px-6 xl:py-2.5 xl:text-[20px]"
               >

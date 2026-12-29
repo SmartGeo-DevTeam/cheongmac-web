@@ -1,7 +1,7 @@
 import DoctorPendingButton from '@/app/_components/clinic/doctor-pending-button';
 import DoctorProfileImage from '@/app/_components/clinic/doctor-profile-image';
 import type { PublicDoctor } from '@/app/_types/clinic/public-doctor';
-import { Heart } from 'lucide-react';
+import DoctorFavorite from '@/app/_components/clinic/doctor-favorite';
 import Link from 'next/link';
 
 export default function DoctorCard({
@@ -13,7 +13,8 @@ export default function DoctorCard({
 }) {
   const specialistTitle = doctor.qualifications.join(' · ');
   return (
-    <li>
+    <li className="relative">
+      <Link href={`/about/doctors/${encodeURIComponent(doctor.slug)}`} aria-label={doctor.name+' 상세보기'} className="block rounded-[14px] focus-visible:outline-2">
       <div
         className="relative grid grid-cols-[168px_1fr] gap-4
         xl:grid-cols-2 xl:gap-6"
@@ -30,7 +31,7 @@ export default function DoctorCard({
 
         <div
           className="pt-2
-          xl:flex xl:flex-col xl:pt-0 xl:[contain:size]"
+          xl:flex xl:flex-col xl:pt-0 xl:[contain:size] xl:pb-16"
         >
           <div>
             <h3
@@ -81,48 +82,17 @@ export default function DoctorCard({
             </ul>
           </div>
 
-          <div
-            className="hidden
-            xl:mt-auto xl:grid xl:grid-cols-2 xl:gap-2"
-          >
-            <Link
-              href={`/about/doctors/${encodeURIComponent(doctor.slug)}`}
-              className="py-3 rounded-full bg-green-300 font-bold text-center text-[16px] text-white"
-            >
-              상세보기
-            </Link>
-            <DoctorPendingButton className="py-3 rounded-full bg-orange-500 font-bold text-center text-[16px] text-white">
-              예약하기
-            </DoctorPendingButton>
-          </div>
+          
         </div>
 
-        <button
-          className="absolute right-2 top-3
-        xl:left-6 xl:top-6"
-        >
-          <Heart
-            aria-hidden="true"
-            className="size-5 text-[#B2AFAC]
-          xl:size-7"
-          />
-        </button>
+        
       </div>
+      </Link>
+      <DoctorFavorite id={doctor.id} name={doctor.name} size="size-5 xl:size-7"
+        className="absolute right-2 top-3 xl:left-6 xl:right-auto xl:top-6" />
+      <DoctorPendingButton className="mt-3 w-full cursor-pointer rounded-lg bg-orange-500 py-3 text-center text-[15px] font-bold text-white xl:absolute xl:bottom-0 xl:right-0 xl:mt-0 xl:w-[calc(50%-0.75rem)] xl:rounded-full xl:text-[16px]">예약하기</DoctorPendingButton>
 
-      <div
-        className="mt-3 grid grid-cols-2 rounded-lg overflow-clip text-white
-        xl:hidden"
-      >
-        <Link
-          href={`/about/doctors/${encodeURIComponent(doctor.slug)}`}
-          className="py-3 bg-green-300 font-bold text-center text-[15px]"
-        >
-          상세보기
-        </Link>
-        <DoctorPendingButton className="py-3 bg-orange-500 font-bold text-center text-[15px]">
-          예약하기
-        </DoctorPendingButton>
-      </div>
+      
     </li>
   );
 }

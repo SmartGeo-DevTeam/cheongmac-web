@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { doctorSectionHeader } from '@/app/_data/about/doctors/[slug]/section-headings';
 
 export default function DoctorDetailSectionHeading({
-  type,
+  type, destination,
 }: {
+  destination?: string;
   type: keyof typeof doctorSectionHeader;
 }) {
   const { title, buttonText, href } = doctorSectionHeader[type];
@@ -21,7 +22,7 @@ export default function DoctorDetailSectionHeading({
         </h2>
 
         <Link
-          href={href}
+          href={destination??href} target={destination?"_blank":undefined} rel={destination?"noopener noreferrer":undefined}
           className="px-5 py-2 flex items-center gap-4 rounded-full border border-brand
           xl:hidden"
         >

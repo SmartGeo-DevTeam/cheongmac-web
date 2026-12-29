@@ -65,7 +65,6 @@ export default function VascularVenousVaricocelePage() {
       <ClinicCases
         id="vascular-venous-varicocele-cases"
         items={varicoceleCasePreviews}
-        categoryLabel="정계정맥류"
         title={
           <>
             정계정맥류 치료 과정,
@@ -74,7 +73,7 @@ export default function VascularVenousVaricocelePage() {
           </>
         }
         description={<>※ 치료 경과는 개인에 따라서 달라질 수 있습니다.</>}
-        moreHref="/community/cases?tab=before-after&category=varicocele"
+        categoryId="varicocele"
       />
 
       {/* 공통 - 치료법 */}

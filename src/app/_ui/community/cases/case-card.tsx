@@ -1,5 +1,6 @@
 'use client';
 
+import { useMedicalFields } from '@/app/_providers/navigation-provider';
 import CaseCategoryBadge from '@/app/_components/community/cases/category-badge';
 import CaseDescription from '@/app/_components/community/cases/case-description';
 import CaseTitle from '@/app/_components/community/cases/case-title';
@@ -13,9 +14,10 @@ import {
   getInterviewThumbnail,
   isYouTubeVideoId,
 } from '@/app/_lib/community/cases/youtube-thumbnail';
-import { caseCategories, type CasePost } from '@/app/_data/community/cases/cases';
+import { type CasePost } from '@/app/_data/community/cases/cases';
 
 export default function CasesCard({ post }: { post: CasePost }) {
+  const { categories: caseCategories } = useMedicalFields();
   const category = caseCategories.find((item) => item.id === post.category);
 
   const media: ContentCardMedia =
@@ -24,7 +26,8 @@ export default function CasesCard({ post }: { post: CasePost }) {
           type: 'compare',
           beforeSrc: post.image,
           beforeAlt: post.imageAlt,
-          loginRequired: true,
+          afterSrc: post.afterImage,
+          loginRequired: false,
         }
       : post.kind === 'interviews'
         ? isYouTubeVideoId(post.youtubeId)

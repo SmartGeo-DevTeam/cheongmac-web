@@ -1,8 +1,8 @@
+import { useMedicalFields } from '@/app/_providers/navigation-provider';
 import { CornerDownRight, Link2, LockKeyhole } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ConsultationItem } from '@/app/_data/community/consultation/consultations';
-import { consultationCategories } from '@/app/_data/community/consultation/consultations';
 
 export default function ConsultationItem({
   item,
@@ -11,14 +11,8 @@ export default function ConsultationItem({
   item: ConsultationItem;
   returnTo: string;
 }) {
-  const secondary = consultationCategories.find(
-    (category) => category.id === item.category,
-  )?.label;
-  const badge = secondary
-    ? item.primaryCategory === '기타'
-      ? '기타'
-      : `${item.primaryCategory} | ${secondary}`
-    : item.primaryCategory;
+  const field = useMedicalFields().fields.find((f) => f.id === item.category);
+  const badge = field ? [field.groupName, field.label].join(' | ') : '기타';
 
   return (
     <li

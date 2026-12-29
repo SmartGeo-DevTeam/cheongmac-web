@@ -47,7 +47,7 @@ export default function ContentCard({
         className={`relative w-full overflow-hidden bg-gray-100 ${aspectClass}`}
       >
         {media.type === 'single' ? (
-          <Image
+          <Image unoptimized={typeof media.src==='string' && media.src.startsWith('/api/resources/patient-reviews/')}
             src={media.src}
             alt={media.alt}
             fill
@@ -69,7 +69,7 @@ export default function ContentCard({
           <>
             <div className="grid h-full grid-cols-2">
               <div className="relative w-full h-full">
-                <Image
+                <Image unoptimized={typeof media.beforeSrc==='string' && media.beforeSrc.startsWith('/api/resources/patient-reviews/')}
                   src={media.beforeSrc}
                   alt={media.beforeAlt}
                   fill
@@ -80,7 +80,7 @@ export default function ContentCard({
                 {media.loginRequired ? (
                   <>
                     {/* 비로그인 사용자의 HTML에는 보호된 afterSrc를 포함하지 않습니다. */}
-                    <Image
+                    <Image unoptimized={typeof media.beforeSrc==='string' && media.beforeSrc.startsWith('/api/resources/patient-reviews/')}
                       src={media.beforeSrc}
                       alt=""
                       fill
@@ -98,7 +98,7 @@ export default function ContentCard({
                     </span>
                   </>
                 ) : (
-                  <Image
+                  <Image unoptimized={typeof media.afterSrc==='string' && media.afterSrc.startsWith('/api/resources/patient-reviews/')}
                     src={media.afterSrc ?? media.beforeSrc}
                     alt="치료 후 비교 이미지"
                     fill

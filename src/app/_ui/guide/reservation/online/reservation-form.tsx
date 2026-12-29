@@ -1,5 +1,6 @@
 'use client';
 
+import { useMedicalFields } from '@/app/_providers/navigation-provider';
 import Inner from '@/app/_components/common/inner';
 import SectionBlock from '@/app/_components/common/section-block';
 import {
@@ -12,7 +13,7 @@ import {
 import { Check, CheckCircle, CircleAlert } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type SubmitEvent } from 'react';
-import { reservationFields, type ReservationRequest } from '@/app/_data/guide/reservation/online/reservation-fields';
+import { type ReservationRequest } from '@/app/_data/guide/reservation/online/reservation-fields';
 
 /**
  * 현재는 서버 전송/저장 없는 화면 시안입니다.
@@ -20,6 +21,7 @@ import { reservationFields, type ReservationRequest } from '@/app/_data/guide/re
  * setResult()를 호출하고, 서버에서 예약번호 등을 반환하도록 확장하세요.
  */
 export default function ReservationReservationForm() {
+  const reservationFields = useMedicalFields().options.map(({ id, label }) => ({ value: id, label }));
   const [memo, setMemo] = useState('');
   const [result, setResult] = useState<ReservationRequest | null>(null);
   /* 

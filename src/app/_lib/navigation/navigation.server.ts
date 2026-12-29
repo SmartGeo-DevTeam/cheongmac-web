@@ -1,4 +1,5 @@
 import 'server-only';
+import { medicalFields } from './medical-fields';
 import { cache } from 'react';
 import { connection } from 'next/server';
 import { createMemberClient } from '@/app/_lib/admin/members/privileged.server';
@@ -39,3 +40,5 @@ export const getSiteNavigation = cache(async (): Promise<NavigationItem[]> => {
     return [];
   }
 });
+
+export const getMedicalFields = cache(async () => medicalFields(await getSiteNavigation()));

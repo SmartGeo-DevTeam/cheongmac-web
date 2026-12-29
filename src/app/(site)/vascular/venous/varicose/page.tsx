@@ -78,7 +78,6 @@ export default function VascularVenousVaricosePage() {
       <ClinicCases
         id="vascular-venous-varicose-cases"
         items={varicoseCasePreviews}
-        categoryLabel="하지정맥류"
         title={
           <>
             하지정맥류 치료 과정,
@@ -87,7 +86,7 @@ export default function VascularVenousVaricosePage() {
           </>
         }
         description={<>※ 치료 경과는 개인에 따라서 달라질 수 있습니다.</>}
-        moreHref="/community/cases?tab=before-after&category=varicose"
+        categoryId="varicose"
       />
 
       {/* 공통 - 네이버/톡톡 예약 */}

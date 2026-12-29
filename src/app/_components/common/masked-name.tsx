@@ -9,6 +9,7 @@ export default function MaskedName({
   suffix?: string;
   className?: string;
 }) {
+  if (name.trim() === '익명') return <span className={className}>익명{suffix}</span>;
   const chars = [...name.trim().replace(/님$/, '')];
 
   if (chars.length === 0) return null;

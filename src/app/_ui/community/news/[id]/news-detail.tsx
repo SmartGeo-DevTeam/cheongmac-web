@@ -1,3 +1,4 @@
+import ReviewBody from '@/app/_components/common/rich-body';
 import Inner from '@/app/_components/common/inner';
 import ContentDetailHeader from '@/app/_components/content-detail/header';
 import ContentDetailNavigation from '@/app/_components/content-detail/navigation';
@@ -34,7 +35,7 @@ export default function NewsDetail({
   returnTo: string;
 }) {
   const category =
-    item.source ?? (item.category === 'press' ? '언론보도' : '원내소식');
+    item.source ?? item.categoryLabel ?? (item.category === 'press' ? '언론보도' : item.category==='news'?'청맥 뉴스':'원내소식');
   const originalArticleUrl = getOriginalArticleUrl(item.originalArticleUrl);
 
   return (
@@ -70,7 +71,7 @@ export default function NewsDetail({
 
           {/* S -- 추후 에디터로 변경 예정인 내용 */}
           <div className="mt-5">
-            {item.content.blocks.length ? (
+            {item.rich&&<ReviewBody body={item.rich}/>}{item.content.blocks.length ? (
               item.content.blocks.map((block, index) => {
                 if (block.type === 'image') {
                   return (
@@ -81,6 +82,7 @@ export default function NewsDetail({
                       <div className="relative aspect-square w-full overflow-hidden bg-subtle">
                         <Image
                           src={block.src}
+                          unoptimized
                           alt={block.alt}
                           fill
                           sizes="(min-width: 1280px) 520px, calc(100vw - 40px)"
@@ -101,7 +103,7 @@ export default function NewsDetail({
                   </p>
                 );
               })
-            ) : (
+            ) : item.rich?null:(
               <p className="text-secondary">상세 내용이 등록되지 않았습니다.</p>
             )}
           </div>

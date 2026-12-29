@@ -2,7 +2,7 @@ export const doctorSectionHeader = {
   review: {
     title: '환자 후기',
     buttonText: '후기 더보기',
-    href: '/',
+    href: '/community/cases',
   },
   media: {
     title: '미디어',

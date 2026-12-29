@@ -1,4 +1,5 @@
 'use server';
+import {videoId} from '@/app/_lib/admin/common/patient-reviews/model';
 import { cleanupPresentation } from './presentation.server';
 import { checkAdminAccess } from '@/app/_lib/auth/admin-authorization.server';
 import { createMemberClient } from '@/app/_lib/admin/members/privileged.server';
@@ -56,6 +57,7 @@ export async function saveDoctorLookup(
 
 const uuid = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 function refreshDoctors() {
+  revalidatePath('/about/doctors/[slug]','page');
   revalidatePath('/admin/common/activities');
   revalidatePath('/admin/common/doctors');
   revalidatePath('/admin/audit-logs');
@@ -97,8 +99,11 @@ export async function saveDoctor(form: FormData): Promise<{ ok: boolean; message
     (!id && status !== 'draft')
   )
     return { ok: false, message: '입력값을 확인해 주세요.' };
+  const videos = [0,1,2,3].map(i=>get('video_'+i)).map(link=>link?videoId(link):'');
+  if(videos.includes(null))return {ok:false,message:'유튜브 영상 주소를 확인해 주세요.'};
   try {
-    const { error } = await createMemberClient().rpc('admin_save_doctor_with_relations', {
+    const { error } = await createMemberClient().rpc('admin_save_doctor_media', {
+      p_videos:form.has('video_0')?videos:null,
       p_actor: access.admin.id,
       p_id: id || null,
       p_version: version || null,

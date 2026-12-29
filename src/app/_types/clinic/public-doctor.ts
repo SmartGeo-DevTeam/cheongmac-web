@@ -1,5 +1,6 @@
 export type PublicDoctor = {
   id: string;
+  youtubeIds: string[];
   slug: string;
   name: string;
   englishName: string | null;

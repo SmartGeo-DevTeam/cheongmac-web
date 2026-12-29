@@ -49,13 +49,13 @@ export default function PatientReviewTable({ rows, doctors }: { rows: Row[]; doc
     (r) =>
       (kind === 'all' || r.kind === kind) &&
       (doctor === 'all' || r.patient_review_doctors.some((d) => d.doctor_id === doctor)) &&
-      [r.title, r.display_name, r.category, linked(r)]
+      [r.title, r.display_name, r.specialty?.name ?? '기타', linked(r)]
         .join(' ')
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
   const columns: ColumnDef<Row>[] = [
-    { header: 'No.', cell: ({ row }) => row.index + 1 },
+    { header: 'No.', cell: ({ row }) => String(row.index + 1) + '.' },
     {
       header: '이미지',
       cell: ({ row }) => (
@@ -67,6 +67,7 @@ export default function PatientReviewTable({ rows, doctors }: { rows: Row[]; doc
       ),
     },
     { header: '일자', accessorKey: 'review_date' },
+    {header:'열람 권한',cell:({row})=><Badge variant="secondary">{row.original.is_demo?'예시 · ':''}회원 전용</Badge>},
     {
       header: '유형',
       cell: ({ row }) => (
@@ -79,7 +80,7 @@ export default function PatientReviewTable({ rows, doctors }: { rows: Row[]; doc
         </Badge>
       ),
     },
-    { header: '진료분야', accessorKey: 'category' },
+    { header: '진료분야', id: 'specialty', accessorFn: (row) => row.specialty?.name ?? '기타' },
     {
       header: '제목',
       cell: ({ row }) => (

@@ -1,10 +1,10 @@
 'use client';
 
+import { useMedicalFields } from '@/app/_providers/navigation-provider';
 import CategoryTabs from '@/app/_components/common/category-tabs';
 import ContentPagination from '@/app/_components/content-list/pagination';
 import ContentListToolbar from '@/app/_components/content-list/toolbar';
 import {
-  consultationCategories,
   type ConsultationCategoryId,
   type ConsultationItem,
 } from '@/app/_data/community/consultation/consultations';
@@ -22,7 +22,7 @@ export type ConsultationFilters = {
   page: number;
 };
 
-function readFiltersFromUrl(): ConsultationFilters {
+function readFiltersFromUrl(consultationCategories: { id: string }[]): ConsultationFilters {
   const params = new URLSearchParams(window.location.search);
   const rawPage = Number(params.get('page') ?? 1);
   const category =
@@ -55,16 +55,17 @@ export default function ConsultationBoard({
   items: readonly ConsultationItem[];
   initialFilters: ConsultationFilters;
 }) {
+  const { categories: consultationCategories, fields } = useMedicalFields();
   const [filters, setFilters] = useState(initialFilters);
 
   useEffect(() => {
     // 뒤로 가기/앞으로 가기 시 URL과 화면 상태 동기화
-    const onPopState = () => setFilters(readFiltersFromUrl());
+    const onPopState = () => setFilters(readFiltersFromUrl(consultationCategories));
 
     window.addEventListener('popstate', onPopState);
 
     return () => window.removeEventListener('popstate', onPopState);
-  }, []);
+  }, [consultationCategories]);
 
   const updateFilters = (next: ConsultationFilters) => {
     setFilters(next);
@@ -77,7 +78,9 @@ export default function ConsultationBoard({
     const keyword = filters.query.trim().toLocaleLowerCase('ko-KR');
 
     return items.filter((item) => {
-      if (filters.category !== 'all' && filters.category !== item.category)
+      const field = fields.find((field) => field.id === item.category);
+      const groupId = fields.find((option) => option.parent && option.group === field?.group)?.id;
+      if (filters.category !== 'all' && filters.category !== (field?.id ?? 'other') && filters.category !== groupId)
         return false;
 
       if (!keyword) return true;
@@ -88,7 +91,7 @@ export default function ConsultationBoard({
 
       const searchable = [
         item.title,
-        item.primaryCategory,
+        field?.groupName ?? '기타',
         label,
         item.doctor?.department ?? '',
         item.doctor?.name ?? '',
@@ -98,7 +101,7 @@ export default function ConsultationBoard({
 
       return searchable.includes(keyword);
     });
-  }, [items, filters.category, filters.query]);
+  }, [items, filters.category, filters.query, consultationCategories, fields]);
 
   // 모바일 / 데스크탑 공통 페이지네이션
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));

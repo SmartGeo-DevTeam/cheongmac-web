@@ -12,7 +12,8 @@ export type NoticeAttachment = {
 };
 
 export type NoticeDetailContent = {
-  image?: StaticImageData;
+  rich?:object;
+  image?: StaticImageData | string;
   imageAlt?: string;
   imageSize?: 'regular' | 'narrow';
   statement?: string;
@@ -38,7 +39,7 @@ export type NoticeItemType = {
  * 예시 게시물의 본문 이미지 영역만 추출한 것입니다. 실제 운영 공지가 아닙니다.
  * DB 연결 후에는 본문/이미지/첨부파일 URL을 실제 게시물 데이터로 대체하세요.
  */
-const demoNotices: NoticeItemType[] = [
+export const demoNotices: NoticeItemType[] = [
   {
     id: 'demo-notice-01',
     category: 'notice',

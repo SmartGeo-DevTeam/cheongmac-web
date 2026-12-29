@@ -94,7 +94,6 @@ export default function VascularVenousPelvicPage() {
       <ClinicCases
         id="vascular-venous-pelvic-cases"
         items={pelvicCasePreviews}
-        categoryLabel="골반정맥류"
         title={
           <>
             무거웠던 일상에서{` `}
@@ -105,7 +104,7 @@ export default function VascularVenousPelvicPage() {
           </>
         }
         description={<>※ 치료 경과는 개인에 따라서 달라질 수 있습니다.</>}
-        moreHref="/community/cases?tab=before-after&category=pelvic-vein"
+        categoryId="pelvic-vein"
       />
 
       {/* 공통 - 치료법 */}

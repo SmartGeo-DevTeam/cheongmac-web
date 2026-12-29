@@ -1,1 +1,1 @@
-export function badgeText(hex:string){const n=parseInt(hex.slice(1),16);const rgb=[n>>16&255,n>>8&255,n&255].map(x=>{const v=x/255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4;});return rgb[0]*0.2126+rgb[1]*0.7152+rgb[2]*0.0722>0.179?"#000000":"#ffffff";}
+export {badgeText} from '@/app/_components/admin/badge-text';

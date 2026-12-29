@@ -697,13 +697,11 @@ export default function HomeHero({
         <div className="h-full w-full rounded-[20px] bg-[#192742] xl:rounded-none" />
       )}
 
-      {/* 
-      <HomeCoverPopups
+      {popups.length > 0 && <HomeCoverPopups
         popups={popups}
         isMobile={isMobile}
         onMobilePopupsClosed={handleMobilePopupsClosed}
-      />
-       */}
+      />}
     </section>
   );
 }

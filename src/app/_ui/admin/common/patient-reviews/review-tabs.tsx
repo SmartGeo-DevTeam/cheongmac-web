@@ -22,7 +22,7 @@ import { Label } from '@/app/_components/shadcn/label';
 import { Spinner } from '@/app/_components/shadcn/spinner';
 import { termLabels, type Term, type TermKind } from '@/app/_lib/admin/common/patient-reviews/model';
 import { writeTerm } from '@/app/_lib/admin/common/patient-reviews/actions';
-const kinds = Object.keys(termLabels) as TermKind[];
+const kinds: TermKind[] = ['treatment'];
 export default function ReviewTabs({ children, terms }: { children: ReactNode; terms: Term[] }) {
   return (
     <Tabs defaultValue="reviews">

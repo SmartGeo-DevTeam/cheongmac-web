@@ -2,7 +2,7 @@ import PageHeader from '@/app/_components/common/page-header';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import NewsDetail from '@/app/_ui/community/news/[id]/news-detail';
-import { getNewsItemById, getNewsItemSiblings } from '@/app/_data/community/news/news';
+import {getPublishedNews} from '@/app/_lib/admin/common/news/queries.server';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -52,7 +52,7 @@ function getReturnTo(value: string | string[] | undefined): string {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const newsId = Number(id);
-  const item = Number.isSafeInteger(newsId) ? getNewsItemById(newsId) : null;
+  const item = Number.isSafeInteger(newsId) ? (await getPublishedNews()).find(r=>r.id===newsId) : null;
 
   return {
     title: item ? `${item.title} | 청맥뉴스 | 청맥병원` : '청맥뉴스 | 청맥병원',
@@ -68,10 +68,12 @@ export default async function CommunityNewsDetailPage({
   const newsId = Number(id);
   if (!Number.isSafeInteger(newsId) || newsId < 1) notFound();
 
-  const item = getNewsItemById(newsId);
+  const item = (await getPublishedNews()).find(r=>r.id===newsId);
   if (!item) notFound();
 
-  const { previous, next } = getNewsItemSiblings(newsId);
+  const items=await getPublishedNews();
+  const index=items.findIndex(r=>r.id===newsId);
+  const previous=items[index-1],next=items[index+1];
   const returnTo = getReturnTo(query.returnTo ?? query.from);
 
   return (

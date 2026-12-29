@@ -1,5 +1,6 @@
 "use client";
 
+import { useMedicalFields } from '@/app/_providers/navigation-provider';
 import { useScrollDirection } from "@/app/_providers/scroll-direction-provider";
 import { ChevronRight, X } from "lucide-react";
 import Image from "next/image";
@@ -24,14 +25,7 @@ export default function QuickReservationForm() {
 
   const consultationOptions = [
     { value: "", label: "선택" },
-    { value: "varicose-veins", label: "하지정맥류" },
-    { value: "pelvic-varicose-veins", label: "골반정맥류" },
-    { value: "varicocele", label: "정계정맥류" },
-    { value: "uterine-fibroids", label: "자궁근종" },
-    { value: "peripheral-arterial-disease", label: "말초동맥폐쇄증" },
-    { value: "dialysis-access", label: "투석혈관" },
-    { value: "diabetic-foot", label: "당뇨발" },
-    { value: "etc", label: "기타" },
+    ...useMedicalFields().options.map(({ id, label }) => ({ value: id, label })),
   ];
 
   const selectedConsultationLabel =
@@ -121,7 +115,7 @@ export default function QuickReservationForm() {
               </button>
 
               {isConsultationOpen && (
-                <div className="absolute bottom-[calc(100%+8px)] left-0 z-[60] w-full rounded-[14px] border border-[#E8E8E8] bg-white py-3 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
+                <div className="absolute bottom-[calc(100%+8px)] left-0 z-[60] max-h-[40dvh] overflow-y-auto w-full rounded-[14px] border border-[#E8E8E8] bg-white py-3 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
                   {consultationOptions.map((option) => (
                     <button
                       key={option.value || "empty"}

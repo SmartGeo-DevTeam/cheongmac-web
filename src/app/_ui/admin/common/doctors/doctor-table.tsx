@@ -49,6 +49,7 @@ import type { DoctorLookup } from '@/app/_types/admin/doctor-lookup';
 import DoctorAssetFields, { savePendingDoctorAssets } from './assets-dialog';
 import RelationFields, { Choices } from './relations-dialog';
 import AdminLoading from '@/app/_components/admin/loading';
+import { videoId } from '@/app/_lib/admin/common/patient-reviews/model';
 import { loadDoctorRelations } from '@/app/_lib/admin/common/doctors/actions';
 import PositionBadge from './position-badge';
 import { Spinner } from '@/app/_components/shadcn/spinner';
@@ -354,6 +355,14 @@ export default function DoctorTable({
                   e.preventDefault();
                   const form = new FormData(e.currentTarget);
                   if (busy || blocked || !assetValid) return;
+                  for (let i=0;i<4;i++) {
+                    const value=String(form.get('video_'+i)??'').trim();
+                    if(value&&!videoId(value)){
+                      toast.error('유튜브 영상 주소를 확인해 주세요.');
+                      e.currentTarget.querySelector<HTMLInputElement>('#video-'+i)?.focus();
+                      return;
+                    }
+                  }
                   if (form.get('relations') === initialRelations) form.delete('relations');
                   if (status === 'retired') {
                     if (form.has('relations')) {
@@ -520,6 +529,17 @@ export default function DoctorTable({
                     busy={busy || blocked}
                   />
                 )}{' '}
+                <fieldset className="grid gap-3">
+                  <legend className="mb-2 text-sm font-medium">미디어 · 유튜브 (선택)</legend>
+                  {['메인 영상','추가 영상 1','추가 영상 2','추가 영상 3'].map((label,i)=>(
+                    <div key={i} className="grid gap-2">
+                      <Label htmlFor={'video-'+i}>{label}</Label>
+                      <Input id={'video-'+i} name={'video_'+i} type="url" readOnly={busy}
+                        placeholder="https://youtu.be/…" maxLength={2048}
+                        defaultValue={edit?.youtube_ids?.[i]?'https://youtu.be/'+edit.youtube_ids[i]:''}/>
+                    </div>
+                  ))}
+                </fieldset>
                 {blocked && (
                   <p role="alert" className="text-sm text-red-600">
                     창을 닫고 최신 정보를 다시 확인해 주세요.

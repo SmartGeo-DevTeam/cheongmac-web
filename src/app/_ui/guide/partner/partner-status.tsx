@@ -1,9 +1,10 @@
 import Inner from '@/app/_components/common/inner';
 import SectionTitle from '@/app/_components/common/section-title';
 import Image from 'next/image';
-import { partnerLogos, partnerStatus } from '@/app/_data/guide/partner/partner-status';
+import type {PartnerItem} from '@/app/_types/guide/partner';
+import { partnerStatus } from '@/app/_data/guide/partner/partner-status';
 
-export default function PartnerStatus() {
+export default function PartnerStatus({partnerLogos}:{partnerLogos:PartnerItem[]}) {
   return (
     <section id="guide-partner-status">
       <Inner>
@@ -29,11 +30,11 @@ export default function PartnerStatus() {
                 key={partner.id}
                 className="relative aspect-311/120 rounded-lg border border-default overflow-clip"
               >
-                <Image
+                {partner.imageSrc?<Image unoptimized className="object-contain"
                   src={partner.imageSrc}
                   alt={`${partner.name} 로고`}
                   fill
-                />
+                />:<span className="absolute inset-0 flex items-center justify-center">{partner.name}</span>}
               </li>
             ))}
           </ul>

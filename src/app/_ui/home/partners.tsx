@@ -1,48 +1,13 @@
 'use client';
 
 import FadeInUp from '@/app/_components/common/fade-in-up';
+import {useState} from 'react';
 import Image from 'next/image';
 import Marquee from 'react-fast-marquee';
 
-const partners = [
-  {
-    id: 1,
-    name: '국가보훈부',
-    imageSrc: '/assets/images/home-partner-1.png',
-  },
-  {
-    id: 2,
-    name: '울산청맥외과의원',
-    imageSrc: '/assets/images/home-partner-2.png',
-  },
-  {
-    id: 3,
-    name: '대구청맥의원',
-    imageSrc: '/assets/images/home-partner-3.png',
-  },
-  {
-    id: 4,
-    name: '남북하나개발원',
-    imageSrc: '/assets/images/home-partner-4.png',
-  },
-  {
-    id: 5,
-    name: '경남정보대학교',
-    imageSrc: '/assets/images/home-partner-5.png',
-  },
-  {
-    id: 6,
-    name: '부산대학교병원',
-    imageSrc: '/assets/images/home-partner-6.png',
-  },
-  {
-    id: 7,
-    name: '사랑의열매',
-    imageSrc: '/assets/images/home-partner-7.png',
-  },
-] as const;
-
-export default function HomePartners() {
+import type {PartnerItem} from '@/app/_types/guide/partner';
+export default function HomePartners({partners}:{partners:PartnerItem[]}) {
+  if(!partners.length)return null;
   return (
     <FadeInUp>
       <section
@@ -75,18 +40,19 @@ export default function HomePartners() {
   );
 }
 
-function PartnerLogo({ partner }: { partner: (typeof partners)[number] }) {
+function PartnerLogo({ partner }: { partner: PartnerItem }) {
+  const [failed,setFailed]=useState('');
   return (
     <div
       className="mx-5 relative w-[82px] aspect-[82/24] shrink-0
       xl:mx-10 xl:w-[164px]"
     >
-      <Image
+      {partner.imageSrc&&partner.imageSrc!==failed?<Image unoptimized onError={()=>setFailed(partner.imageSrc)}
         src={partner.imageSrc}
         alt={partner.name}
         fill
         className="object-contain"
-      />
+      />:<span className="absolute inset-0 flex items-center justify-center text-center break-keep font-bold text-xs xl:text-lg">{partner.name}</span>}
     </div>
   );
 }

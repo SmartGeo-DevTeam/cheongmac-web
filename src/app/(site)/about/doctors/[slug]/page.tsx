@@ -1,3 +1,4 @@
+import {getDoctorReviews} from '@/app/_lib/community/cases/reviews.server';
 import PageHeader from '@/app/_components/common/page-header';
 import { notFound } from 'next/navigation';
 import { getPublicDoctorBySlug, publicPresentations } from '@/app/_lib/clinic/doctors.server';
@@ -13,6 +14,7 @@ export default async function DoctorDetailPage({ params }: { params: Promise<{ s
 
   if (!doctor) notFound();
 
+  const [reviews,presentations]=await Promise.all([getDoctorReviews(doctor.id),publicPresentations(doctor.id)]);
   return (
     <>
       <PageHeader
@@ -21,10 +23,10 @@ export default async function DoctorDetailPage({ params }: { params: Promise<{ s
       />
 
       <DoctorDetailProfile doctor={doctor} />
-      <DoctorDetailPatientReviews />
-      <DoctorDetailMedia />
+      <DoctorDetailPatientReviews reviews={reviews} />
+      <DoctorDetailMedia videos={doctor.youtubeIds} />
       <DoctorDetailConsultation />
-      <DoctorDetailPresentations presentations={await publicPresentations(doctor.id)} />
+      <DoctorDetailPresentations presentations={presentations} />
     </>
   );
 }

@@ -2,7 +2,7 @@ import PageHeader from '@/app/_components/common/page-header';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import NoticeDetail from '@/app/_ui/community/notice/[id]/notice-detail';
-import { getNotices } from '@/app/_data/community/notice/notices';
+import { getPublishedNotices as getNotices } from '@/app/_lib/admin/common/news/queries.server';
 
 type Props = {
   params: Promise<{ id: string }>;

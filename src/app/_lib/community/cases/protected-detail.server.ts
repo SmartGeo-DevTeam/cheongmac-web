@@ -7,6 +7,7 @@ export type ProtectedCaseDetail = {
   afterTreatment: string;
   /** 보호된 원본 사진은 공개 public/ 또는 클라이언트 번들에 두면 안 됩니다. */
   afterImageUrl?: string;
+  diagnosticAfterImageUrl?: string;
 };
 
 const afterOverrides: Record<string, ProtectedCaseDetail> = {

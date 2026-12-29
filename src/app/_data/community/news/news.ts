@@ -1,7 +1,7 @@
 // 백업 폴더에 의존하지 않도록 게시글 데이터 타입을 이 파일에서 관리합니다.
 export type NewsClientId = 1 | 2 | 3 | 4 | 5;
 
-export type NewsCategory = 'inside' | 'press';
+export type NewsCategory = 'inside' | 'press' | 'news';
 
 /**
  * 에디터 연결 전 사용하는 본문 데이터 형태입니다.
@@ -19,6 +19,7 @@ export type NewsContent = {
 export type NewsItem = {
   id: number;
   category: NewsCategory;
+  categoryLabel?: string;
   title: string;
   excerpt: string;
   date: string;
@@ -28,6 +29,7 @@ export type NewsItem = {
   clientId?: NewsClientId;
   /** 값이 있으면 상세 페이지 상단에 '기사 원문 보기' 버튼이 자동으로 노출됩니다. */
   originalArticleUrl?: string;
+  rich?:object;
   content: NewsContent;
 };
 

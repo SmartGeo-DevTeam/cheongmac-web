@@ -8,3 +8,9 @@ export async function listPopups() {
   if (error) throw new Error('팝업 목록을 불러오지 못했습니다.');
   return data as HomePopup[];
 }
+
+export async function popupEnabled(){
+ const {data,error}=await createMemberClient().from('home_popup_settings').select('enabled').eq('id',1).single();
+ if(error)console.error('Popup setting unavailable',error.code);
+ return data?.enabled===true;
+}

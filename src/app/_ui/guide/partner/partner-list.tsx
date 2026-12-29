@@ -9,7 +9,7 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import PartnerCard from './partner-card';
 import type { PartnerCategory } from '@/app/_types/guide/partner';
-import { partnerItems, partnerTabs } from '@/app/_data/guide/partner/partners';
+import type {PartnerItem} from '@/app/_types/guide/partner';
 
 type PartnerTab = 'all' | PartnerCategory;
 type PartnerFilters = {
@@ -28,7 +28,7 @@ function readFilters(params: URLSearchParams): PartnerFilters {
 
   return {
     category:
-      category === 'medical' || category === 'support' ? category : 'all',
+      category || 'all',
     query: params.get('q') ?? '',
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
   };
@@ -43,7 +43,7 @@ function buildListUrl(filters: PartnerFilters): string {
   return search ? `${LIST_PATH}?${search}` : LIST_PATH;
 }
 
-export default function PartnerList() {
+export default function PartnerList({partnerItems,tabs}:{partnerItems:PartnerItem[];tabs:{id:string;label:string}[]}) {
   const searchParams = useSearchParams();
   const { isDesktop } = useViewport();
   const [filters, setFilters] = useState<PartnerFilters>(() =>
@@ -62,19 +62,20 @@ export default function PartnerList() {
     window.history.replaceState(window.history.state, '', buildListUrl(next));
   };
 
+  const active=tabs.some(t=>t.id===filters.category)?filters.category:'all';
   const filteredItems = useMemo(() => {
     const keyword = filters.query.trim().toLocaleLowerCase('ko-KR');
     return partnerItems.filter((item) => {
-      if (filters.category !== 'all' && item.category !== filters.category) {
+      if (active !== 'all' && item.category !== active) {
         return false;
       }
       if (!keyword) return true;
-      return [item.name, item.description ?? '', ...(item.keywords ?? [])]
+      return [item.name, item.phone??'', item.description ?? '', ...(item.keywords ?? [])]
         .join(' ')
         .toLocaleLowerCase('ko-KR')
         .includes(keyword);
     });
-  }, [filters.category, filters.query]);
+  }, [active, filters.query, partnerItems]);
 
   const pageSize = isDesktop ? DESKTOP_PAGE_SIZE : MOBILE_PAGE_SIZE;
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
@@ -91,11 +92,10 @@ export default function PartnerList() {
         <PageTabs
           id="guide-partner-tabs"
           ariaLabel="의료협약병원 분류"
-          tabs={partnerTabs}
-          activeId={filters.category}
+          tabs={[{id:'all',label:'전체'},...tabs]}
+          activeId={active}
           align="center"
           onChange={(id) => {
-            if (id !== 'all' && id !== 'medical' && id !== 'support') return;
             updateFilters({ ...filters, category: id, page: 1 });
           }}
         />

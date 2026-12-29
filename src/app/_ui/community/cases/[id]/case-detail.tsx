@@ -1,3 +1,6 @@
+import { getMedicalFields } from '@/app/_lib/navigation/navigation.server';
+import ReviewBody from './review-body';
+import MaskedName from '@/app/_components/common/masked-name';
 import Inner from '@/app/_components/common/inner';
 import ContentDetailHeader from '@/app/_components/content-detail/header';
 import ContentDetailNavigation from '@/app/_components/content-detail/navigation';
@@ -9,12 +12,12 @@ import type { CaseDetailPublic } from '@/app/_lib/community/cases/public-detail'
 import type { ProtectedCaseDetail } from '@/app/_lib/community/cases/protected-detail.server';
 import { isYouTubeVideoId } from '@/app/_lib/community/cases/youtube-thumbnail';
 import type { CasePost } from '@/app/_data/community/cases/cases';
-import { caseCategories } from '@/app/_data/community/cases/cases';
 
 type Neighbor = Pick<CasePost, 'id' | 'title'> | null;
 
 type Props = {
   post: CasePost;
+  body?: object;
   detail: CaseDetailPublic;
   protectedDetail: ProtectedCaseDetail | null;
   previous: Neighbor;
@@ -89,7 +92,7 @@ function ComparisonImage({
         {/* Before */}
         <div className="min-w-0">
           <div className="relative aspect-4/3 overflow-hidden rounded-lg bg-gray-100">
-            <Image
+            <Image unoptimized
               src={beforeSrc}
               alt={beforeAlt}
               fill
@@ -124,7 +127,7 @@ function ComparisonImage({
                 className="pointer-events-none select-none blur-[10px]"
               >
                 <div className="relative aspect-4/3 overflow-hidden rounded-lg bg-gray-100">
-                  <Image
+                  <Image unoptimized
                     src={beforeSrc}
                     alt=""
                     fill
@@ -170,7 +173,7 @@ function ComparisonImage({
             <>
               <div className="relative aspect-4/3 overflow-hidden rounded-lg bg-gray-100">
                 {afterUrl ? (
-                  <Image
+                  <Image unoptimized
                     src={afterUrl}
                     alt="치료 후 영상 검사"
                     fill
@@ -217,7 +220,7 @@ function ComparisonImage({
           {caption ? 'Before' : '치료 전'}
         </div>
         <div className="relative aspect-166/252">
-          <Image
+          <Image unoptimized
             src={beforeSrc}
             alt={beforeAlt}
             fill
@@ -234,7 +237,7 @@ function ComparisonImage({
         </div>
         <div className="relative aspect-166/252">
           {afterUrl && !locked ? (
-            <Image
+            <Image unoptimized
               src={afterUrl}
               alt="치료 후 비교 자료"
               fill
@@ -243,7 +246,7 @@ function ComparisonImage({
           ) : locked ? (
             <>
               {/* 보호 대상 원본 URL은 비로그인 클라이언트에 전달하지 않습니다. */}
-              <Image
+              <Image unoptimized
                 src={beforeSrc}
                 alt=""
                 fill
@@ -280,7 +283,7 @@ function InterviewMedia({
   if (!validId) {
     return (
       <div className="relative aspect-video overflow-hidden rounded-xl bg-gray-100">
-        <Image
+        <Image unoptimized
           src="/video-thumbnail-placeholder.svg"
           alt="영상 인터뷰 등록 예정"
           fill
@@ -311,13 +314,12 @@ function InfoRows({
   children,
   overlay,
 }: {
-  rows: { label: string; content?: string }[];
+  rows: { label: string; content?: ReactNode }[];
   children?: ReactNode;
   overlay?: ReactNode;
 }) {
   const availableRows = rows.filter(
-    (row): row is { label: string; content: string } =>
-      Boolean(row.content?.trim()),
+    (row) => typeof row.content === "string" ? !!row.content.trim() : !!row.content,
   );
 
   if (availableRows.length === 0 && !children) return null;
@@ -378,19 +380,21 @@ function RichBody({ children }: { children: string }) {
   );
 }
 
-export default function CasesDetail({
+export default async function CasesDetail({
   post,
+  body,
   detail,
   protectedDetail,
   previous,
   next,
 }: Props) {
+  const { categories: caseCategories } = await getMedicalFields();
   const categoryName =
     caseCategories.find((item) => item.id === post.category)?.label ?? '기타';
   const isComparison = post.kind === 'before-after';
   const isLocked = isComparison && !protectedDetail;
   const commonRows = [
-    { label: '환자정보', content: detail.patientInfo },
+    { label: '환자정보', content: post.patient ? <><MaskedName name={post.patient}/> {post.age!=null ? post.age+'세' : ''} {post.sex}</> : undefined },
     { label: '진단명', content: detail.diagnosis },
     { label: '치료정보', content: detail.treatmentInfo },
   ];
@@ -427,7 +431,8 @@ export default function CasesDetail({
                   <ComparisonImage
                     id={post.id}
                     beforeSrc={detail.diagnosticBeforeImage}
-                    beforeAlt="치료 전 영상 검사 이미지 시안 예시"
+                    afterUrl={protectedDetail?.diagnosticAfterImageUrl}
+                    beforeAlt="치료 전 검사 이미지"
                     caption
                     locked={Boolean(isLocked)}
                   />
@@ -468,7 +473,7 @@ export default function CasesDetail({
         {post.kind === 'reviews' && (
           <>
             <div className="relative aspect-video overflow-hidden rounded-xl bg-gray-100">
-              <Image
+              <Image unoptimized
                 src={post.image}
                 alt={post.imageAlt}
                 fill
@@ -476,7 +481,7 @@ export default function CasesDetail({
               />
             </div>
             <InfoRows rows={commonRows} />
-            <RichBody>{post.reviewBody}</RichBody>
+            {body?<ReviewBody body={body}/>:<RichBody>{post.reviewBody}</RichBody>}
           </>
         )}
 
@@ -484,10 +489,11 @@ export default function CasesDetail({
           <>
             <InterviewMedia post={post} />
             <InfoRows rows={commonRows} />
-            {post.interviewBody && <RichBody>{post.interviewBody}</RichBody>}
+            {body?<ReviewBody body={body}/>:post.interviewBody && <RichBody>{post.interviewBody}</RichBody>}
           </>
         )}
 
+        {isComparison && body && <ReviewBody body={body}/>}
         {isComparison && (
           <div
             className="relative mt-10 px-9 pt-16 aspect-335/238 rounded-xl bg-[url('/cases/cases-mobile.png')] bg-cover bg-center bg-no-repeat

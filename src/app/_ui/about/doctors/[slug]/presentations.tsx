@@ -4,11 +4,33 @@ import Inner from '@/app/_components/common/inner';
 import type { Presentation } from '@/app/_types/clinic/presentation';
 import { period } from '@/app/_lib/clinic/presentations';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Marquee from 'react-fast-marquee';
 
 export default function DoctorDetailPresentations({ presentations }: { presentations: Presentation[] }) {
   const [expanded, setExpanded] = useState(false);
+  const track=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const root=track.current;
+    if(!root)return;
+    // Measure only the text, independently of optional activity images.
+    const measure=()=>{
+      const bodies=root.querySelectorAll<HTMLElement>('[data-activity-text]');
+      let height=0;
+      bodies.forEach(body=>{height=Math.max(height,body.offsetHeight);});
+      root.style.setProperty('--activity-body',height+'px');
+    };
+    const observer=new ResizeObserver(measure);
+    const observe=()=>{
+      observer.disconnect();
+      root.querySelectorAll('[data-activity-text]').forEach(body=>observer.observe(body));
+      measure();
+    };
+    const changes=new MutationObserver(observe);
+    changes.observe(root,{childList:true,subtree:true});
+    observe();
+    return ()=>{changes.disconnect();observer.disconnect();};
+  },[presentations]);
   if (!presentations.length) return null;
   return (
     <section id="about-doctor-presentation">
@@ -36,7 +58,7 @@ export default function DoctorDetailPresentations({ presentations }: { presentat
         </Inner>
 
         <div
-          className="mt-10 w-full overflow-hidden
+          ref={track} className="mt-10 w-full overflow-hidden
           xl:mt-15"
         >
           <Marquee
@@ -50,7 +72,7 @@ export default function DoctorDetailPresentations({ presentations }: { presentat
             {presentations.map((presentation) => (
               <article
                 key={presentation.id}
-                className="mr-5 w-60 shrink-0 overflow-hidden rounded-lg bg-base shadow-sm xl:w-85"
+                className="mr-5 flex flex-col w-60 shrink-0 overflow-hidden rounded-lg bg-base shadow-sm xl:w-85"
               >
                 {presentation.image_path ? (
                   <div className="relative aspect-170/180">
@@ -64,13 +86,13 @@ export default function DoctorDetailPresentations({ presentations }: { presentat
                     />
                   </div>
                 ) : null}
-                <div className="p-5">
+                <div className="min-h-(--activity-body)"><div data-activity-text className="p-5">
                   <p className="text-sm text-[#9b3824]">
                     {[period(presentation), presentation.category].filter(Boolean).join(' · ')}
                   </p>
                   <p className="mt-2 line-clamp-2 font-bold">{presentation.title}</p>
                   <p className="mt-2 line-clamp-3 text-sm">{presentation.subject || presentation.location}</p>
-                </div>
+                </div></div>
               </article>
             ))}
           </Marquee>

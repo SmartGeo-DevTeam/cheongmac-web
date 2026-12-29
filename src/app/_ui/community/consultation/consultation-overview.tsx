@@ -1,9 +1,10 @@
+import { getMedicalFields } from '@/app/_lib/navigation/navigation.server';
 import Inner from '@/app/_components/common/inner';
 import { CircleAlertIcon } from 'lucide-react';
 import ConsultationBoard, {
   type ConsultationFilters,
 } from '@/app/_ui/community/consultation/consultation-board';
-import { consultationCategories, consultationItems } from '@/app/_data/community/consultation/consultations';
+import { consultationItems } from '@/app/_data/community/consultation/consultations';
 
 
 type SearchParams = {
@@ -17,6 +18,7 @@ export default async function ConsultationOverview({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  const { categories: consultationCategories } = await getMedicalFields();
   const params = await searchParams;
   const page = typeof params.page === 'string' ? Number(params.page) : 1;
   const initialFilters: ConsultationFilters = {
