@@ -40,7 +40,7 @@ export default function Editor({ initial, onReady }: { initial?: string; onReady
       {mounted && (
         <iframe
           title="후기 본문 편집기"
-          src="/review-editor-x/v29/index.html"
+          src="/review-editor-x/v28/index.html"
           className="block w-full border-0"
           style={{ height: 'clamp(400px, 62dvh, 720px)' }}
           onLoad={(e) => mount(e.currentTarget)}

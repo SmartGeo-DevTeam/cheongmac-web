@@ -25,6 +25,7 @@ import {
   categories,
   images,
   imageKeys,
+  type ImageKey,
   type Kind,
   type Review,
 } from '@/app/_lib/admin/common/patient-reviews/model';
@@ -112,8 +113,24 @@ export default function ReviewForm({
   const [ids, setIds] = useState(original),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
-  const comparison = kind === 'before-after';
-  const hiddenPhotos = !comparison && imageKeys.some((k) => k !== 'image_path' && r?.[k]);
+  function imageField(key: ImageKey) {
+    const path = r?.[key];
+    return (
+      <div className="grid min-w-0 gap-2">
+        <Label htmlFor={key}>{images[key]}</Label>
+        {path && (
+          <div className="flex items-center gap-3">
+            <AdminImageThumbnail path={path} label={images[key].replace(/ 이미지$/, '')} className="size-20" />
+            <Label>
+              <input type="checkbox" name={'remove_' + key} />
+              기존 이미지 제거
+            </Label>
+          </div>
+        )}
+        <Input id={key} name={key} type="file" accept="image/png,image/jpeg,image/webp" />
+      </div>
+    );
+  }
   async function submit(form: FormData) {
     if (busy || adding || !editorReady) return;
     const files = imageKeys.map((k) => form.get(k)).filter((f): f is File => f instanceof File);
@@ -152,7 +169,7 @@ export default function ReviewForm({
             <ArrowLeft />
           </Link>
         </Button>
-        <h1 className="text-2xl font-semibold">환자 후기 {r ? '수정' : '등록'}</h1>
+        <h1 className="text-2xl font-semibold">치료 후기 {r ? '수정' : '등록'}</h1>
       </div>
       <p className="text-sm text-cm-muted-foreground">
         관리자 전용으로 저장됩니다. 실명이나 연락처 등 개인을 알아볼 수 있는 정보는 본문과 첨부 이미지에서
@@ -248,37 +265,9 @@ export default function ReviewForm({
             <h3 className="mt-6 mb-4 border-t pt-5 font-semibold">이미지</h3>
             <div className="grid min-w-0 gap-5">
               <p className="text-xs text-cm-muted-foreground">
-                PNG · JPG · WebP / 장당 10MB, 한 번에 총 20MB
+                치료 전후 사진과 검사 이미지는 환자 및 진료 정보에서 첨부해 주세요. PNG · JPG · WebP / 장당 10MB, 전체 20MB
               </p>
-              {imageKeys.map((k) => (
-                <div key={k} hidden={!comparison && k !== 'image_path'}>
-                  <div className="grid min-w-0 gap-2">
-                    <Label htmlFor={k}>{images[k]}</Label>
-                    {r?.[k] && (
-                      <div className="flex items-center gap-3">
-                        <AdminImageThumbnail path={r[k]} label="" />
-                        <Label>
-                          <input type="checkbox" name={'remove_' + k} />
-                          기존 이미지 제거
-                        </Label>
-                      </div>
-                    )}
-                    <Input
-                      id={k}
-                      name={k}
-                      type="file"
-                      disabled={!comparison && k !== 'image_path'}
-                      accept="image/png,image/jpeg,image/webp"
-                    />
-                  </div>
-                </div>
-              ))}
-              {hiddenPhotos && (
-                <Label>
-                  <input type="checkbox" name="confirm_type_change" required />
-                  유형을 변경하면 기존 전후 이미지가 제거됩니다. 확인했습니다.
-                </Label>
-              )}
+              {imageField('image_path')}
               <div className="grid gap-2">
                 <Label htmlFor="image_alt">이미지 설명</Label>
                 <Input name="image_alt" id="image_alt" maxLength={1000} defaultValue={r?.image_alt ?? ''} />
@@ -374,13 +363,17 @@ export default function ReviewForm({
               ))}
               {(
                 [
-                  ['prior_treatment', '치료 전 상태'],
-                  ['after_treatment', '치료 후 경과'],
+                  ['prior_treatment', '치료 전 상태', 'before_path', 'diagnostic_before_path'],
+                  ['after_treatment', '치료 후 경과', 'after_path', 'diagnostic_after_path'],
                 ] as const
-              ).map(([name, label]) => (
-                <div key={name} className="grid gap-2">
+              ).map(([name, label, photo, diagnostic]) => (
+                <div key={name} className="grid min-w-0 gap-3 border-t pt-4">
                   <Label htmlFor={name}>{label}</Label>
                   <Textarea name={name} id={name} maxLength={1000} defaultValue={r?.[name] ?? ''} />
+                  <div className="grid min-w-0 items-start gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                    {imageField(photo)}
+                    {imageField(diagnostic)}
+                  </div>
                 </div>
               ))}
             </div>

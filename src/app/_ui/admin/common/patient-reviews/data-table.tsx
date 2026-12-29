@@ -61,7 +61,7 @@ export default function PatientReviewTable({ rows, doctors }: { rows: Row[]; doc
       cell: ({ row }) => (
         <AdminImageThumbnail
           label=""
-          path={row.original.image_path || row.original.before_path}
+          path={row.original.image_path || row.original.before_path || row.original.after_path}
           className="size-12"
         />
       ),
@@ -157,7 +157,7 @@ export default function PatientReviewTable({ rows, doctors }: { rows: Row[]; doc
         </Select>
         <Input
           className="h-8 max-w-sm"
-          aria-label="환자 후기 검색"
+          aria-label="치료 후기 검색"
           placeholder="제목, 환자 표시명, 진료분야, 의료진 검색"
           value={query}
           onChange={(e) => {
@@ -182,7 +182,7 @@ export default function PatientReviewTable({ rows, doctors }: { rows: Row[]; doc
         </Button>
       </div>
       <div className="overflow-hidden rounded-md border">
-        <Table aria-label="환자 후기 목록">
+        <Table aria-label="치료 후기 목록">
           <TableHeader>
             {table.getHeaderGroups().map((g) => (
               <TableRow key={g.id}>
@@ -203,7 +203,7 @@ export default function PatientReviewTable({ rows, doctors }: { rows: Row[]; doc
             {!data.length && (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-28 text-center text-cm-muted-foreground">
-                  {rows.length ? '검색 결과가 없습니다.' : '등록된 환자 후기가 없습니다.'}
+                  {rows.length ? '검색 결과가 없습니다.' : '등록된 치료 후기가 없습니다.'}
                 </TableCell>
               </TableRow>
             )}

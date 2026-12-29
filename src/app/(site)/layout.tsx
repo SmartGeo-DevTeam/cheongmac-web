@@ -1,3 +1,4 @@
+import { signedIn } from '@/app/_lib/auth/member.server';
 import { Toaster } from '@/app/_components/shadcn/sonner';
 import { getSiteNavigation } from '@/app/_lib/navigation/navigation.server';
 import { NavigationProvider } from '@/app/_providers/navigation-provider';
@@ -10,12 +11,12 @@ import Spacer from '@/app/_components/common/spacer';
 // import QuickReservationForm from '@/app/_components/site/quick-reservation-form';
 
 export default async function SiteLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const navigation = await getSiteNavigation();
+  const [navigation, member] = await Promise.all([getSiteNavigation(), signedIn()]);
   return (
     <NavigationProvider navigation={navigation}>
     <ViewportProvider>
       <ScrollDirectionProvider>
-        <SiteHeader />
+        <SiteHeader member={member} />
         <Spacer type="mobile-content-header" />
         {/* <QuickReservationForm /> */}
       </ScrollDirectionProvider>

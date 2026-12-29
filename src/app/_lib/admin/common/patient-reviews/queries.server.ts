@@ -13,7 +13,7 @@ export async function listReviews(): Promise<
     const { data, error } = await client
       .from('patient_reviews')
       .select(
-        'id,kind,title,category,review_date,display_name,created_at,updated_at,image_path,before_path,patient_review_doctors(doctor_id)',
+        'id,kind,title,category,review_date,display_name,created_at,updated_at,image_path,before_path,after_path,patient_review_doctors(doctor_id)',
       )
       .order('review_date', { ascending: false })
       .order('created_at', { ascending: false })
@@ -26,7 +26,7 @@ export async function listReviews(): Promise<
           message:
             '후기 테이블 또는 의료진 연결 정보를 찾지 못했습니다. SQL 039 적용 상태와 Supabase 스키마를 확인해 주세요.',
         };
-      if (error.code === '42501') return { message: '환자 후기 조회 권한을 확인해 주세요.' };
+      if (error.code === '42501') return { message: '치료 후기 조회 권한을 확인해 주세요.' };
       return { message: '후기 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.' };
     }
     rows.push(...data);
@@ -41,7 +41,7 @@ export async function readReview(id: string): Promise<Review> {
     .select('*,patient_review_doctors(doctor_id),patient_review_terms(term_id,position)')
     .eq('id', id)
     .maybeSingle();
-  if (error) throw new Error('환자 후기 조회 실패');
+  if (error) throw new Error('치료 후기 조회 실패');
   if (!data) notFound();
   return data as Review;
 }

@@ -1,8 +1,8 @@
 'use client';
 
 import { openMacGptSearch } from '@/app/_components/site/mac-gpt-search';
-import type { CoverPopup, CoverSlide } from '@/app/_types/home/hero';
 import { useViewport } from '@/app/_providers/viewport-provider';
+import type { CoverPopup, CoverSlide } from '@/app/_types/home/hero';
 import { AnimatePresence, motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -44,7 +44,11 @@ function getLocalDateKey() {
   return `${year}-${month}-${date}`;
 }
 
-function getOrderedPopups(popups: CoverPopup[], dismissedIds: string[], mode: 'desktop' | 'mobile') {
+function getOrderedPopups(
+  popups: CoverPopup[],
+  dismissedIds: string[],
+  mode: 'desktop' | 'mobile',
+) {
   const dismissedSet = new Set(dismissedIds);
   const orderKey = mode === 'desktop' ? 'desktopOrder' : 'mobileOrder';
 
@@ -526,7 +530,13 @@ function HomeCoverPopups({
   );
 }
 
-export default function HomeHero({ popups, slides }: { popups: CoverPopup[]; slides: CoverSlide[] }) {
+export default function HomeHero({
+  popups,
+  slides,
+}: {
+  popups: CoverPopup[];
+  slides: CoverSlide[];
+}) {
   const { isMobile } = useViewport();
 
   const swiperRef = useRef<SwiperType | null>(null);
@@ -576,27 +586,32 @@ export default function HomeHero({ popups, slides }: { popups: CoverPopup[]; sli
           initialCoverHeight === null ? '78vh' : `${initialCoverHeight}px`,
       }}
     >
-      {slides.length > 0 ? <Swiper
-        modules={[Autoplay, Pagination]}
-        spaceBetween={isMobile ? 8 : 0}
-        slidesPerView={1}
-        loop={slides.length > 1}
-        pagination={{
-          clickable: true,
-          enabled: slides.length > 1,
-        }}
-        autoplay={slides.length > 1 ? {
-          delay: 5000,
-          disableOnInteraction: false,
-        } : false}
-        onSwiper={(swiper) => {
-          swiperRef.current = swiper;
-
-          if (isMobile) {
-            swiper.autoplay.stop();
+      {slides.length > 0 ? (
+        <Swiper
+          modules={[Autoplay, Pagination]}
+          spaceBetween={isMobile ? 8 : 0}
+          slidesPerView={1}
+          loop={slides.length > 1}
+          pagination={{
+            clickable: true,
+            enabled: slides.length > 1,
+          }}
+          autoplay={
+            slides.length > 1
+              ? {
+                  delay: 5000,
+                  disableOnInteraction: false,
+                }
+              : false
           }
-        }}
-        className="h-full w-full
+          onSwiper={(swiper) => {
+            swiperRef.current = swiper;
+
+            if (isMobile) {
+              swiper.autoplay.stop();
+            }
+          }}
+          className="h-full w-full
         [&_.swiper-pagination]:absolute!
         [&_.swiper-pagination]:bottom-15!
         [&_.swiper-pagination]:top-auto!
@@ -608,39 +623,87 @@ export default function HomeHero({ popups, slides }: { popups: CoverPopup[]; sli
         [&_.swiper-pagination-bullet]:w-3!
         [&_.swiper-pagination-bullet]:h-3!
         "
-      >
-        {slides.map((slide, index) => {
-          const macgpt = slide.actionType === 'macgpt';
-          return (
-            <SwiperSlide key={slide.id}>
-              <div className={`relative px-5 pb-[5%] flex h-full w-full flex-col items-center justify-center rounded-[20px] isolate overflow-hidden bg-[#192742] xl:rounded-none ${macgpt ? 'xl:pb-[6%]' : 'xl:pb-[3%]'}`}>
-                <picture className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-                  <source media="(min-width: 1280px)" srcSet={slide.desktopUrl} />
-                  {/* Already optimized WebP; keep the publication-aware resource URL. */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={slide.mobileUrl} alt="" className="size-full object-cover object-center" loading="eager" fetchPriority={index === 0 ? 'high' : 'low'} decoding="async" />
-                </picture>
-                <div className={`flex flex-col items-center text-4xl leading-[125%] text-white [text-shadow:0_1px_5px_rgba(25,39,66,0.6)] xl:flex-row xl:gap-1.75 xl:text-6xl ${macgpt ? 'order-1 xl:order-2 xl:mt-14' : ''}`}>
-                  <p>{slide.title}</p><p className="font-extrabold">{slide.titleHighlight}</p>
+        >
+          {slides.map((slide, index) => {
+            const macgpt = slide.actionType === 'macgpt';
+            return (
+              <SwiperSlide key={slide.id}>
+                <div
+                  className={`relative px-5 pb-[5%] flex h-full w-full flex-col items-center justify-center rounded-[20px] isolate overflow-hidden bg-[#192742] xl:rounded-none ${macgpt ? 'xl:pb-[6%]' : 'xl:pb-[3%]'}`}
+                >
+                  <picture
+                    className="pointer-events-none absolute inset-0 -z-10"
+                    aria-hidden="true"
+                  >
+                    <source
+                      media="(min-width: 1280px)"
+                      srcSet={slide.desktopUrl}
+                    />
+                    {/* Already optimized WebP; keep the publication-aware resource URL. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={slide.mobileUrl}
+                      alt=""
+                      className="size-full object-cover object-center"
+                      loading="eager"
+                      fetchPriority={index === 0 ? 'high' : 'low'}
+                      decoding="async"
+                    />
+                  </picture>
+                  <div
+                    className={`flex flex-col items-center text-4xl leading-[125%] text-white [text-shadow:0_1px_5px_rgba(25,39,66,0.6)] xl:flex-row xl:gap-1.75 xl:text-6xl ${macgpt ? 'order-1 xl:order-2 xl:mt-14' : ''}`}
+                  >
+                    <p>{slide.title}</p>
+                    <p className="font-extrabold">{slide.titleHighlight}</p>
+                  </div>
+                  <div
+                    className={`mt-5 flex flex-col items-center leading-[150%] break-keep text-center text-[15px] text-white [text-shadow:0_1px_5px_rgba(25,39,66,0.6)] xl:text-2xl ${macgpt ? 'order-2 xl:order-3 xl:gap-1' : ''}`}
+                  >
+                    {slide.lines.map((line, index) => (
+                      <p key={index}>{line}</p>
+                    ))}
+                  </div>
+                  {macgpt ? (
+                    <button
+                      type="button"
+                      onClick={() => openMacGptSearch()}
+                      className="order-3 mt-5 px-3 py-[4.5px] flex items-center gap-1.5 rounded-full bg-white border border-white font-semibold text-[15px] text-black shadow-[0_0_20px_2px_#FF7740] xl:order-1 xl:mt-0 xl:text-lg"
+                    >
+                      <Image
+                        src="/assets/effects/sparkle.gif"
+                        alt="sparkle"
+                        width={22}
+                        height={22}
+                        unoptimized
+                      />
+                      <span>{slide.actionLabel}</span>
+                    </button>
+                  ) : (
+                    <Link
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      href={slide.linkUrl}
+                      className="mt-3 rounded-full border border-white px-4 py-1 text-[15px] text-white [text-shadow:0_1px_5px_rgba(25,39,66,0.6)] xl:mt-6 xl:text-lg"
+                    >
+                      {slide.actionLabel}
+                    </Link>
+                  )}
                 </div>
-                <div className={`mt-5 flex flex-col items-center leading-[150%] break-keep text-center text-[15px] text-white [text-shadow:0_1px_5px_rgba(25,39,66,0.6)] xl:text-2xl ${macgpt ? 'order-2 xl:order-3 xl:gap-1' : ''}`}>
-                  {slide.lines.map((line, index) => <p key={index}>{line}</p>)}
-                </div>
-                {macgpt ? <button type="button" onClick={() => openMacGptSearch()} className="order-3 mt-5 px-3 py-[4.5px] flex items-center gap-1.5 rounded-full bg-white border border-white font-semibold text-[15px] text-black shadow-[0_0_20px_2px_#FF7740] xl:order-1 xl:mt-0 xl:text-lg">
-                  <Image src="/assets/effects/sparkle.gif" alt="sparkle" width={22} height={22} unoptimized />
-                  <span>{slide.actionLabel}</span>
-                </button> : <Link target="_blank" rel="noopener noreferrer" href={slide.linkUrl} className="mt-3 rounded-full border border-white px-4 py-1 text-[15px] text-white [text-shadow:0_1px_5px_rgba(25,39,66,0.6)] xl:mt-6 xl:text-lg">{slide.actionLabel}</Link>}
-              </div>
-            </SwiperSlide>
-          );
-        })}
-      </Swiper> : <div className="h-full w-full rounded-[20px] bg-[#192742] xl:rounded-none" />}
+              </SwiperSlide>
+            );
+          })}
+        </Swiper>
+      ) : (
+        <div className="h-full w-full rounded-[20px] bg-[#192742] xl:rounded-none" />
+      )}
 
+      {/* 
       <HomeCoverPopups
         popups={popups}
         isMobile={isMobile}
         onMobilePopupsClosed={handleMobilePopupsClosed}
       />
+       */}
     </section>
   );
 }

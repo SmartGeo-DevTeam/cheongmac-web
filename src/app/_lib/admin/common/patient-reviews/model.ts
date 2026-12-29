@@ -1,5 +1,5 @@
 export const kinds = {
-  reviews: '환자 후기',
+  reviews: '치료 후기',
   'before-after': '치료 전후',
   interviews: '영상 인터뷰',
 } as const;
@@ -35,6 +35,7 @@ export type ReviewRow = {
   updated_at: string;
   image_path: string | null;
   before_path: string | null;
+  after_path: string | null;
   patient_review_doctors: { doctor_id: string }[];
 };
 export type Review = ReviewRow & {
@@ -52,7 +53,6 @@ export type Review = ReviewRow & {
   keywords: string[];
   body: object;
   image_alt: string | null;
-  after_path: string | null;
   youtube_id: string | null;
 };
 export const base = '/admin/common/patient-reviews';

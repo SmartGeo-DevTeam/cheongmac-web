@@ -163,6 +163,15 @@ export async function saveReview(form: FormData): Promise<{ ok: boolean; message
     )
   )
     return fail('키워드 또는 내용 길이를 확인해 주세요.');
+  let totalBytes = 0;
+  for (const key of imageKeys) {
+    const file = form.get(key);
+    if (!(file instanceof File) || !file.size) continue;
+    totalBytes += file.size;
+    if (file.size > 10 * 1024 * 1024 || totalBytes > 20 * 1024 * 1024)
+      return fail('이미지는 장당 10MB, 한 번에 총 20MB까지 저장할 수 있습니다.');
+    if (form.has('remove_' + key)) return fail('교체할 이미지의 기존 이미지 제거 체크를 해제해 주세요.');
+  }
   const client = createMemberClient();
   const paths: Record<ImageKey, string | null> = {
     image_path: null,
@@ -182,19 +191,9 @@ export async function saveReview(form: FormData): Promise<{ ok: boolean; message
     for (const key of imageKeys) paths[key] = data[key];
   }
   const previous = Object.values(paths).filter((x): x is string => !!x);
-  if (
-    kind !== 'before-after' &&
-    imageKeys.some((k) => k !== 'image_path' && paths[k]) &&
-    !form.has('confirm_type_change')
-  )
-    return fail('유형 변경으로 전후 이미지가 제거됩니다. 확인란을 선택해 주세요.');
   const fresh: string[] = [];
   try {
     for (const key of imageKeys) {
-      if (key !== 'image_path' && kind !== 'before-after') {
-        paths[key] = null;
-        continue;
-      }
       const file = form.get(key);
       if (file instanceof File && file.size) {
         paths[key] = (await uploadManagedImage('patient-reviews', file, 'still')).path;

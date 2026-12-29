@@ -1,7 +1,7 @@
 import { LayoutDashboard, Users, House, History, Database } from 'lucide-react';
 export const adminNav = [
   { title: '대시보드', href: '/admin', icon: LayoutDashboard },
-  { title: '공통 데이터', icon: Database, superOnly: false, children: [{ title: '메뉴', href: '/admin/common/specialties' }, { title: '진료분야', href: '/admin/common/medical-specialties' }, { title: '의료진', href: '/admin/common/doctors' }, { title:'학술·외부 활동', href:'/admin/common/activities' }, { title: '환자 후기', href: '/admin/common/patient-reviews' }] },
+  { title: '공통 데이터', icon: Database, superOnly: false, children: [{ title: '메뉴', href: '/admin/common/specialties' }, { title: '진료분야', href: '/admin/common/medical-specialties' }, { title: '의료진', href: '/admin/common/doctors' }, { title:'학술·외부 활동', href:'/admin/common/activities' }, { title: '치료 후기', href: '/admin/common/patient-reviews' }] },
   { title: '회원', icon: Users, superOnly: true, children: [
     { title: '관리자', href: '/admin/members/admins' },
     { title: '사용자', href: '/admin/members/users' },

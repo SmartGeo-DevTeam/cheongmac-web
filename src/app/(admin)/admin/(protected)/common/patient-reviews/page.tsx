@@ -7,7 +7,7 @@ export default async function Page() {
   const [result, doctors] = await Promise.all([listReviews(), listRelatedDoctors()]);
   return (
     <section className="min-w-0 space-y-4">
-      <h1 className="text-2xl font-semibold">환자 후기</h1>
+      <h1 className="text-2xl font-semibold">치료 후기</h1>
       {result.rows ? (
         <ReviewTabs terms={await listTerms()}><PatientReviewTable rows={result.rows} doctors={doctors} /></ReviewTabs>
       ) : (

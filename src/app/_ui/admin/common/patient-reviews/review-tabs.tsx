@@ -27,7 +27,7 @@ export default function ReviewTabs({ children, terms }: { children: ReactNode; t
   return (
     <Tabs defaultValue="reviews">
       <TabsList>
-        <TabsTrigger value="reviews">환자 후기 목록</TabsTrigger>
+        <TabsTrigger value="reviews">치료 후기 목록</TabsTrigger>
         {kinds.map((k) => (
           <TabsTrigger key={k} value={k}>
             {termLabels[k]}

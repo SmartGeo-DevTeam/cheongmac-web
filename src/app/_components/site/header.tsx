@@ -9,6 +9,7 @@ import {
 } from '@/app/_lib/navigation/navigation-tree';
 import { useSiteNavigation } from '@/app/_providers/navigation-provider';
 import { useScrollDirection } from '@/app/_providers/scroll-direction-provider';
+import { logoutMember } from '@/app/_lib/auth/member-actions';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -27,7 +28,7 @@ const HEADER_TEXT = {
   },
 } as const;
 
-export default function SiteHeader() {
+export default function SiteHeader({ member }: { member: boolean }) {
   const headerText = HEADER_TEXT;
   const pathname = usePathname();
   const { isVisible, scrollY } = useScrollDirection();
@@ -52,6 +53,7 @@ export default function SiteHeader() {
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
+  const loginHref = pathname === '/signin' ? '/signin' : '/signin?callbackURL=' + encodeURIComponent(pathname);
   const aiSearchPlaceholder = '무엇이 궁금하신가요?';
 
   const handleAiSearchOpen = () => {
@@ -143,12 +145,17 @@ export default function SiteHeader() {
             {/* Common - Buttons */}
             <div className="relative right-0 flex items-center gap-3 z-50 xl:gap-4">
               {/* Desktop - Login Button */}
-              <Link
-                href={'/signin'}
-                className="hidden xl:block shrink-0 px-3.5 py-[3.5px] rounded-lg border border-[#E8E9EA] tracking-[-5%] text-[15px] text-[#555555]"
-              >
-                {headerText.button.signIn}
-              </Link>
+              <div className="hidden xl:block shrink-0 rounded-lg border border-[#E8E9EA] tracking-[-5%] text-[15px] text-[#555555]">
+                {member ? (
+                  <form action={logoutMember}>
+                    <button type="submit" className="px-3.5 py-[3.5px] cursor-pointer">로그아웃</button>
+                  </form>
+                ) : (
+                  <Link href={loginHref} prefetch={false} className="block px-3.5 py-[3.5px]">
+                    {headerText.button.signIn}
+                  </Link>
+                )}
+              </div>
 
               {/* Mobile - Hamburger Toggle Button */}
               <button
@@ -346,17 +353,15 @@ export default function SiteHeader() {
                 </Link>
 
                 <div className="flex items-center gap-3">
-                  <Link
-                    href="/signin"
-                    onClick={closeHamburgerMenu}
-                    className="relative w-7.5 h-7.5"
-                  >
-                    <Image
-                      src={`/assets/icons/header-profile.svg`}
-                      alt="로그인"
-                      fill
-                    />
-                  </Link>
+                  {member ? (
+                    <form action={logoutMember} onSubmit={closeHamburgerMenu}>
+                      <button type="submit" className="text-sm font-semibold">로그아웃</button>
+                    </form>
+                  ) : (
+                    <Link href={loginHref} prefetch={false} onClick={closeHamburgerMenu} className="relative w-7.5 h-7.5">
+                      <Image src="/assets/icons/header-profile.svg" alt="로그인" fill />
+                    </Link>
+                  )}
 
                   <button
                     type="button"

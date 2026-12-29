@@ -425,9 +425,12 @@ export default function DoctorTable({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">미선택</SelectItem>
-                      {positions.map((p) => (
+                      {positions.map((p, index) => (
                         <SelectItem key={p.id} value={p.id}>
-                          {p.name}
+                          <PositionBadge name={p.name} color={p.color} />
+                          {positions.some((other) => other.id !== p.id && other.name === p.name) && (
+                            <span className="text-xs text-cm-muted-foreground">직책 {index + 1}</span>
+                          )}
                         </SelectItem>
                       ))}
                     </SelectContent>
