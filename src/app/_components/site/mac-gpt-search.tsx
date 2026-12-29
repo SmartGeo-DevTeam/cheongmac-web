@@ -20,6 +20,9 @@ import {
   useRef,
   useState,
 } from 'react';
+import { toast } from 'sonner';
+
+const PREVIEW_TOAST_ID = 'mac-gpt-preview';
 
 const MAC_GPT_SEARCH_OPEN_EVENT = 'mac-gpt-search:open';
 const MAC_GPT_SEARCH_CLOSE_EVENT = 'mac-gpt-search:close';
@@ -413,6 +416,7 @@ export default function MacGptSearchLayer() {
   const mobileSearchRef = useRef<HTMLInputElement | null>(null);
   const chatInputRef = useRef<HTMLInputElement | null>(null);
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
+  const previewTimer = useRef<number | undefined>(undefined);
   const timeoutRefs = useRef<number[]>([]);
 
   const [isOpen, setIsOpen] = useState(false);
@@ -426,6 +430,8 @@ export default function MacGptSearchLayer() {
     });
 
     timeoutRefs.current = [];
+    window.clearTimeout(previewTimer.current);
+    toast.dismiss(PREVIEW_TOAST_ID);
   }, []);
 
   const focusLandingInput = useCallback(() => {
@@ -494,6 +500,7 @@ export default function MacGptSearchLayer() {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        clearMockTimers();
         setIsOpen(false);
       }
     };
@@ -504,7 +511,7 @@ export default function MacGptSearchLayer() {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, clearMockTimers]);
 
   useEffect(() => {
     if (mode !== 'chat') return;
@@ -559,6 +566,18 @@ export default function MacGptSearchLayer() {
             : message,
         ),
       );
+
+      window.clearTimeout(previewTimer.current);
+      toast.info('맥GPT는 아직 AI 학습 중이에요.', {
+        id: PREVIEW_TOAST_ID,
+        description: '지금은 질문과 관계없이 예시 답변만 보여드려요.',
+        position: 'top-center',
+        duration: Infinity,
+        style: { marginTop: '56px', fontFamily: 'inherit', wordBreak: 'keep-all' },
+      });
+      previewTimer.current = window.setTimeout(() => {
+        toast.dismiss(PREVIEW_TOAST_ID);
+      }, 4500);
     }, 850);
 
     timeoutRefs.current.push(timeoutId);

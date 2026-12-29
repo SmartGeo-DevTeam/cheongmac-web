@@ -1,10 +1,16 @@
-import { Heart } from 'lucide-react';
-import DoctorProfileImage from '@/app/_components/clinic/doctor-profile-image';
 import DoctorPendingButton from '@/app/_components/clinic/doctor-pending-button';
-import Link from 'next/link';
+import DoctorProfileImage from '@/app/_components/clinic/doctor-profile-image';
 import type { PublicDoctor } from '@/app/_types/clinic/public-doctor';
+import { Heart } from 'lucide-react';
+import Link from 'next/link';
 
-export default function DoctorCard({ doctor, eager }: { doctor: PublicDoctor; eager: boolean }) {
+export default function DoctorCard({
+  doctor,
+  eager,
+}: {
+  doctor: PublicDoctor;
+  eager: boolean;
+}) {
   const specialistTitle = doctor.qualifications.join(' · ');
   return (
     <li>
@@ -12,17 +18,19 @@ export default function DoctorCard({ doctor, eager }: { doctor: PublicDoctor; ea
         className="relative grid grid-cols-[168px_1fr] gap-4
         xl:grid-cols-2 xl:gap-6"
       >
-        <div
-          className="relative aspect-[3.2/4] rounded-[14px] overflow-clip bg-[#F2F2F2]"
-        >
-          <DoctorProfileImage name={doctor.name} profilePath={doctor.profilePath}
-            loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'}
-            className="absolute inset-0 h-full w-full object-contain object-bottom" />
+        <div className="relative aspect-[3.2/4] rounded-[14px] overflow-clip bg-[#F2F2F2]">
+          <DoctorProfileImage
+            name={doctor.name}
+            profilePath={doctor.profilePath}
+            loading={eager ? 'eager' : 'lazy'}
+            fetchPriority={eager ? 'high' : 'auto'}
+            className="absolute inset-0 h-full w-full object-contain object-bottom max-md:origin-[50%_18%] max-md:scale-150"
+          />
         </div>
 
         <div
           className="pt-2
-          xl:pt-10 xl:space-y-2"
+          xl:flex xl:flex-col xl:pt-0 xl:[contain:size]"
         >
           <div>
             <h3
@@ -47,7 +55,7 @@ export default function DoctorCard({ doctor, eager }: { doctor: PublicDoctor; ea
 
           <div
             className="mt-3 space-y-1
-            xl:mt-6 xl:space-y-2"
+            xl:mt-6 xl:min-h-0 xl:overflow-y-auto xl:space-y-2"
           >
             <span
               className="font-semibold text-[14px] text-[#BBBBBB]
@@ -75,7 +83,7 @@ export default function DoctorCard({ doctor, eager }: { doctor: PublicDoctor; ea
 
           <div
             className="hidden
-            xl:mt-20 xl:grid xl:grid-cols-2 xl:gap-2"
+            xl:mt-auto xl:grid xl:grid-cols-2 xl:gap-2"
           >
             <Link
               href={`/about/doctors/${encodeURIComponent(doctor.slug)}`}
@@ -83,7 +91,9 @@ export default function DoctorCard({ doctor, eager }: { doctor: PublicDoctor; ea
             >
               상세보기
             </Link>
-            <DoctorPendingButton className="py-3 rounded-full bg-orange-500 font-bold text-center text-[16px] text-white">예약하기</DoctorPendingButton>
+            <DoctorPendingButton className="py-3 rounded-full bg-orange-500 font-bold text-center text-[16px] text-white">
+              예약하기
+            </DoctorPendingButton>
           </div>
         </div>
 
@@ -109,7 +119,9 @@ export default function DoctorCard({ doctor, eager }: { doctor: PublicDoctor; ea
         >
           상세보기
         </Link>
-        <DoctorPendingButton className="py-3 bg-orange-500 font-bold text-center text-[15px]">예약하기</DoctorPendingButton>
+        <DoctorPendingButton className="py-3 bg-orange-500 font-bold text-center text-[15px]">
+          예약하기
+        </DoctorPendingButton>
       </div>
     </li>
   );
