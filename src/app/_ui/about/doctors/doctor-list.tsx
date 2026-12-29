@@ -4,33 +4,23 @@ import Inner from '@/app/_components/common/inner';
 import { SearchIcon } from 'lucide-react';
 import { useState } from 'react';
 import DoctorCard from './doctor-card';
-import type { FieldId } from '@/app/_data/about/doctors/doctors';
-import { doctors, fields } from '@/app/_data/about/doctors/doctors';
+import type { PublicDoctor } from '@/app/_types/clinic/public-doctor';
 
-type FilterId = FieldId | 'all';
-
-const fieldFilters: {
-  id: FilterId;
-  name: string;
-}[] = [
-  { id: 'all', name: '전체' },
-  ...fields.map(({ id, name }) => ({ id, name })),
-];
-
-export default function DoctorList() {
-  const [selectedFieldId, setSelectedFieldId] = useState<FilterId>('all');
+export default function DoctorList({ doctors }: { doctors: PublicDoctor[] }) {
+  const fieldFilters = [{ id: 'all', name: '전체' }, ...Array.from(new Set(doctors.flatMap(d => d.qualifications))).map(name => ({ id: name, name: name.replace(/ 전문의$/, '') }))];
+  const [selectedFieldId, setSelectedFieldId] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   const normalizedQuery = searchQuery.trim().toLocaleLowerCase();
 
   const filteredDoctors = doctors.filter((doctor) => {
     const matchesField =
-      selectedFieldId === 'all' || doctor.fieldIds.includes(selectedFieldId);
+      selectedFieldId === 'all' || doctor.qualifications.includes(selectedFieldId);
 
     if (!matchesField) return false;
     if (!normalizedQuery) return true;
 
-    const searchableText = [doctor.name, ...doctor.expertise]
+    const searchableText = [doctor.name, doctor.englishName ?? '', ...doctor.qualifications, ...doctor.specialties.map(s => s.name)]
       .join(' ')
       .toLocaleLowerCase();
 
@@ -114,8 +104,8 @@ export default function DoctorList() {
               className="mt-5 space-y-10
               xl:mt-10 xl:grid xl:grid-cols-2 xl:gap-x-6 xl:gap-y-10"
             >
-              {filteredDoctors.map((doctor) => (
-                <DoctorCard key={doctor.id} doctor={doctor} />
+              {filteredDoctors.map((doctor, index) => (
+                <DoctorCard key={doctor.id} doctor={doctor} eager={index === 0} />
               ))}
             </ul>
           ) : (

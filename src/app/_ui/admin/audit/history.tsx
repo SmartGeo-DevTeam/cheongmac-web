@@ -13,7 +13,7 @@ import Link from 'next/link';
 import type { AuditRow } from '@/app/_lib/admin/audit/queries.server';
 import { Table,TableHeader,TableBody,TableRow,TableHead,TableCell } from '@/app/_components/shadcn/table';
 import { Button } from '@/app/_components/shadcn/button';
-const names:Record<string,string>={specialties:'메뉴',home_specialties:'진료분야',admin_users:'회원 관리',home_cover_popups:'팝업 배너',home_hero_slides:'메인 슬라이드'};
+const names:Record<string,string>={review_terms:'진단명·치료 방법',patient_reviews:'환자 후기',doctor_activity_types:'활동 유형',doctor_activity_places:'활동 장소',doctor_presentations:'활동 이력',doctor_presentation_links:'의료진 활동 연결',career_items:'의료진 약력',doctor_positions:'의료진 직책',qualifications:'전문의 자격',doctors:'의료진',doctor_relations:'의료진 관계',doctor_assets:'의료진 이미지',specialties:'메뉴',home_specialties:'진료분야',admin_users:'회원 관리',home_cover_popups:'팝업 배너',home_hero_slides:'메인 슬라이드'};
 const actions:Record<string,{label:string;variant:'green'|'blue'|'red'|'gray'|'sky'|'purple'|'outline'}>={INSERT:{label:'추가',variant:'green'},CREATE:{label:'추가',variant:'green'},UPDATE:{label:'수정',variant:'blue'},DELETE:{label:'삭제',variant:'red'},ACTIVATE:{label:'활성화',variant:'green'},DEACTIVATE:{label:'비활성화',variant:'gray'},REORDER:{label:'순서 변경',variant:'sky'},GRANT:{label:'권한 부여',variant:'purple'},REVOKE:{label:'권한 회수',variant:'purple'}};
 const fmt=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'medium'});
 const headings=['No.','변경 일시','작업 구분','작업 대상','변경자','상세 변경 내역'];

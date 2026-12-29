@@ -1,3 +1,4 @@
+import { getPublicDoctors } from '@/app/_lib/clinic/doctors.server';
 import { getHomeSpecialties } from '@/app/_lib/home/specialties.server';
 import { getHomeHero } from '@/app/_lib/home/hero.server';
 // import Banners from './_sections/banners';
@@ -12,12 +13,12 @@ import HomePatientReviews from './patient-reviews';
 import HomeSpecialties from './specialties';
 
 export default async function HomeContent() {
-  const [{ popups, slides }, specialties] = await Promise.all([getHomeHero(), getHomeSpecialties()]);
+  const [{ popups, slides }, specialties, doctors] = await Promise.all([getHomeHero(), getHomeSpecialties(), getPublicDoctors()]);
   return (
     <>
       <HomeHero popups={popups} slides={slides} />
       {specialties.length > 0 && <HomeSpecialties specialties={specialties} />}
-      <HomeFeaturedDoctors />
+      <HomeFeaturedDoctors publicDoctors={doctors} />
       <HomeBanners />
       <HomeBrandMarquee />
       <HomePatientReviews />

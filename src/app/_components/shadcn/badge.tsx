@@ -8,6 +8,12 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
+        orange: "bg-[#ffedd5] text-[#9a3412]",
+        amber: "bg-[#fef3c7] text-[#92400e]",
+        lime: "bg-[#ecfccb] text-[#3f6212]",
+        teal: "bg-[#ccfbf1] text-[#115e59]",
+        indigo: "bg-[#e0e7ff] text-[#3730a3]",
+        pink: "bg-[#fce7f3] text-[#9d174d]",
         blue: "bg-[#dbeafe] text-[#1e40af]",
         green: "bg-[#dcfce7] text-[#166534]",
         sky: "bg-[#e0f2fe] text-[#075985]",

@@ -183,7 +183,7 @@ export function FormAttachment({
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="inline-flex shrink-0 items-center gap-2 rounded-md border border-default px-3 py-4 font-semibold text-[14px]
+          className="cursor-pointer inline-flex shrink-0 items-center gap-2 rounded-md border border-default px-3 py-4 font-semibold text-[14px]
           xl:px-5 xl:py-5 xl:text-[15px]"
         >
           <Link2 aria-hidden="true" className="size-4" /> 파일 선택
@@ -194,7 +194,7 @@ export function FormAttachment({
           name="attachment"
           type="file"
           accept="image/png,image/jpeg,image/webp,image/gif"
-          className="sr-only"
+          className="sr-only cursor-pointer file:cursor-pointer"
           tabIndex={-1}
           onChange={(event) => {
             const file = event.currentTarget.files?.[0];

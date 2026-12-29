@@ -1,0 +1,1 @@
+select (select count(*) from public.doctors) as doctors, (select count(*) from public.doctor_assets) as assets, (select count(*) from public.admin_users where is_active and role='super_admin') as active_super_admins;

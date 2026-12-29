@@ -1,15 +1,11 @@
 import { Heart } from 'lucide-react';
-import Image from 'next/image';
+import DoctorProfileImage from '@/app/_components/clinic/doctor-profile-image';
+import DoctorPendingButton from '@/app/_components/clinic/doctor-pending-button';
 import Link from 'next/link';
-import type { DoctorType } from '@/app/_data/about/doctors/doctors';
-import { fields, getDoctorDetailHref } from '@/app/_data/about/doctors/doctors';
+import type { PublicDoctor } from '@/app/_types/clinic/public-doctor';
 
-export default function DoctorCard({ doctor }: { doctor: DoctorType }) {
-  const specialistTitle = fields
-    .filter(({ id }) => doctor.fieldIds.includes(id))
-    .map(({ specialistTitle }) => specialistTitle)
-    .join(' · ');
-
+export default function DoctorCard({ doctor, eager }: { doctor: PublicDoctor; eager: boolean }) {
+  const specialistTitle = doctor.qualifications.join(' · ');
   return (
     <li>
       <div
@@ -17,21 +13,11 @@ export default function DoctorCard({ doctor }: { doctor: DoctorType }) {
         xl:grid-cols-2 xl:gap-6"
       >
         <div
-          className="relative aspect-158/200 rounded-[14px] overflow-clip
-          xl:aspect-auto"
+          className="relative aspect-[3.2/4] rounded-[14px] overflow-clip bg-[#F2F2F2]"
         >
-          <Image
-            src={doctor.mobileImgSrc}
-            alt={`${doctor.name}`}
-            fill
-            className="object-cover xl:hidden"
-          />
-          <Image
-            src={doctor.desktopImgSrc}
-            alt={`${doctor.name}`}
-            fill
-            className="hidden object-cover xl:block"
-          />
+          <DoctorProfileImage name={doctor.name} profilePath={doctor.profilePath}
+            loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'}
+            className="absolute inset-0 h-full w-full object-contain object-bottom" />
         </div>
 
         <div
@@ -55,7 +41,7 @@ export default function DoctorCard({ doctor }: { doctor: DoctorType }) {
               >
                 {doctor.name}
               </strong>{' '}
-              원장
+              {doctor.position}
             </h2>
           </div>
 
@@ -73,15 +59,15 @@ export default function DoctorCard({ doctor }: { doctor: DoctorType }) {
               className="flex items-center flex-wrap gap-x-2 font-medium text-[14px]
               xl:text-[20px]"
             >
-              {doctor.expertise.map((item, index) => (
-                <li key={item} className="flex items-center gap-2">
+              {doctor.specialties.map((item, index) => (
+                <li key={item.id} className="flex items-center gap-2">
                   {index > 0 && (
                     <span
                       aria-hidden="true"
                       className="w-px h-3 bg-[#D9D9D9]"
                     />
                   )}
-                  {item}
+                  {item.name}
                 </li>
               ))}
             </ul>
@@ -92,17 +78,12 @@ export default function DoctorCard({ doctor }: { doctor: DoctorType }) {
             xl:mt-20 xl:grid xl:grid-cols-2 xl:gap-2"
           >
             <Link
-              href={getDoctorDetailHref(doctor)}
+              href={`/about/doctors/${encodeURIComponent(doctor.slug)}`}
               className="py-3 rounded-full bg-green-300 font-bold text-center text-[16px] text-white"
             >
               상세보기
             </Link>
-            <Link
-              href={doctor.reservationHref}
-              className="py-3 rounded-full bg-orange-500 font-bold text-center text-[16px] text-white"
-            >
-              예약하기
-            </Link>
+            <DoctorPendingButton className="py-3 rounded-full bg-orange-500 font-bold text-center text-[16px] text-white">예약하기</DoctorPendingButton>
           </div>
         </div>
 
@@ -123,17 +104,12 @@ export default function DoctorCard({ doctor }: { doctor: DoctorType }) {
         xl:hidden"
       >
         <Link
-          href={getDoctorDetailHref(doctor)}
+          href={`/about/doctors/${encodeURIComponent(doctor.slug)}`}
           className="py-3 bg-green-300 font-bold text-center text-[15px]"
         >
           상세보기
         </Link>
-        <Link
-          href={doctor.reservationHref}
-          className="py-3 bg-orange-500 font-bold text-center text-[15px]"
-        >
-          예약하기
-        </Link>
+        <DoctorPendingButton className="py-3 bg-orange-500 font-bold text-center text-[15px]">예약하기</DoctorPendingButton>
       </div>
     </li>
   );

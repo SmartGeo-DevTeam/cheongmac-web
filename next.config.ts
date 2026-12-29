@@ -30,6 +30,7 @@ const azureAssetBaseUrl = (
 const nextConfig: NextConfig = {
   devIndicators: false,
   experimental: {
+    proxyClientMaxBodySize: "110mb",
     serverActions: {
       bodySizeLimit: '25mb',
     },

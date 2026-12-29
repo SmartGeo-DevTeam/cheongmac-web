@@ -19,6 +19,7 @@ export default function ClinicSpecialistsSection({
   content,
   doctors,
 }: ClinicSpecialistsSectionProps) {
+  if (doctors.length === 0) return null;
   const { label, title, description, links } = content;
   const isMultiple = doctors.length > 1;
 

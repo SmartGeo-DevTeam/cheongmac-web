@@ -1,5 +1,6 @@
 import type { ClinicSpecialistData } from '@/app/_types/clinic/specialists';
 import Link from 'next/link';
+import DoctorProfileImage from '@/app/_components/clinic/doctor-profile-image';
 
 type ClinicSpecialistProfileProps = {
   id: string;
@@ -17,13 +18,13 @@ export default function ClinicSpecialistProfile({
     <figure id={id}>
       <Link
         href={doctor.detailHref}
-        aria-label={`${doctor.name} 원장 상세보기`}
+        aria-label={`${doctor.name} ${doctor.position ?? "원장"} 상세보기`}
         className={`flex justify-center
           xl:h-full`}
       >
-        <img
-          src={doctor.imageSrc}
-          alt={`${doctor.name} 원장`}
+        <DoctorProfileImage
+          name={doctor.name}
+          profilePath={doctor.profilePath}
           className={`object-cover
             ${isCarousel ? 'w-[100%]' : 'w-[100%]'}`}
         />
@@ -37,7 +38,7 @@ export default function ClinicSpecialistProfile({
           className={`text-pc-heading-2
             xl:text-pc-heading-1`}
         >
-          <strong>{doctor.name} 원장</strong>
+          <strong>{doctor.name} {doctor.position ?? "원장"}</strong>
         </Link>
         <span className="font-semibold text-[16px] text-[#C8AFA4]">
           {doctor.specialistTitle}

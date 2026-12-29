@@ -1,0 +1,1 @@
+select d.slug,d.name,d.status,a.asset_type,a.asset_path,a.mime_type,a.file_size,a.width,a.height from public.doctors d left join public.doctor_assets a on a.doctor_id=d.id where d.slug in ('bak','jeon','jang','byun','bae','kim') order by d.slug,a.asset_type;

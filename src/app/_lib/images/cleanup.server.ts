@@ -14,7 +14,7 @@ export async function cleanupUnreferencedImages(
   for (const path of new Set(paths)) {
     try {
       const slash=path.lastIndexOf('/');
-      if (!folders.includes(path.slice(0,slash)) || !/^[a-z0-9][a-z0-9_-]*\.(png|jpe?g|webp)$/i.test(path.slice(slash+1))) continue;
+      if (!folders.includes(path.slice(0,slash)) || !/^[a-z0-9][a-z0-9_-]*\.(png|jpe?g|webp|gif)$/i.test(path.slice(slash+1))) continue;
       if (!(await isReferenced(path))) await deleteManagedImage(path, folders);
     } catch (error) {
       console.warn('Managed image cleanup failed', path, error);

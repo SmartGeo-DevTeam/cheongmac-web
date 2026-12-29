@@ -31,6 +31,6 @@ export function deleteAsset(path: string) {
 /** Only for reference-checked cleanup in explicitly owned image folders. */
 export function deleteManagedImage(path: string, folders: readonly string[]) {
   const slash = path.lastIndexOf('/');
-  if (!folders.includes(path.slice(0, slash)) || !/^[a-z0-9][a-z0-9_-]*\.(png|jpe?g|webp)$/i.test(path.slice(slash+1))) throw new Error('Invalid managed image path');
+  if (!folders.includes(path.slice(0, slash)) || !/^[a-z0-9][a-z0-9_-]*\.(png|jpe?g|webp|gif)$/i.test(path.slice(slash+1))) throw new Error('Invalid managed image path');
   return getAssetContainer().getBlobClient(path).deleteIfExists();
 }

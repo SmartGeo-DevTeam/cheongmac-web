@@ -37,7 +37,7 @@ import ArterialProgression from '@/app/_ui/vascular/arterial/progression/section
 import ArterialSelfDiagnosis from '@/app/_ui/vascular/arterial/self-diagnosis/section';
 import { notFound } from 'next/navigation';
 
-export default function VascularArterialPage() {
+export default async function VascularArterialPage() {
   if (!isPublishedNavigationPath('/vascular/arterial')) notFound();
 
   return (
@@ -140,7 +140,7 @@ export default function VascularArterialPage() {
       <ClinicSpecialistsSection
         id="vascular-arterial-specialists"
         content={arterialSpecialistsContent}
-        doctors={getClinicSpecialists(arterialSpecialistsContent.doctorIds)}
+        doctors={await getClinicSpecialists(arterialSpecialistsContent.doctorIds)}
       />
 
       {/* 공통 - 배너: 청맥병원에서 시작하는 혈관 건강 */}

@@ -1,15 +1,16 @@
-import { doctors, fields, getDoctorDetailHref } from '@/app/_data/about/doctors/doctors';
+import 'server-only';
+import { getPublicDoctors } from '@/app/_lib/clinic/doctors.server';
 import type { ClinicSpecialistData } from '@/app/_types/clinic/specialists';
-import { toClinicSpecialistData } from '@/app/_utils/clinic/specialists';
+import { doctors as legacyDoctors } from '@/app/_data/about/doctors/doctors';
 
-/** 의료진 ID의 지정 순서를 유지하고, 존재하지 않는 의료진은 제외합니다. */
-export function getClinicSpecialists(
-  doctorIds: readonly string[],
-): ClinicSpecialistData[] {
-  return doctorIds.flatMap((id) => {
-    const doctor = doctors.find((item) => item.id === id);
-    return doctor
-      ? [toClinicSpecialistData(doctor, fields, getDoctorDetailHref(doctor))]
-      : [];
+/** Preserve existing curated order; legacy IDs resolve to stable migrated slugs. */
+export async function getClinicSpecialists(doctorIds: readonly string[]): Promise<ClinicSpecialistData[]> {
+  const doctors = await getPublicDoctors();
+  return doctorIds.flatMap(id => {
+    const slug = legacyDoctors.find(item => item.id === id)?.slug;
+    const doctor = doctors.find(item => item.slug === slug);
+    return doctor ? [{ id: doctor.id, name: doctor.name, position: doctor.position,
+      profilePath: doctor.profilePath, specialistTitle: doctor.qualifications.join(' · '),
+      detailHref: `/about/doctors/${encodeURIComponent(doctor.slug)}` }] : [];
   });
 }

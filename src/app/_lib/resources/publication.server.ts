@@ -1,8 +1,38 @@
 import 'server-only';
+import { isDoctorAssetPath } from '@/app/_lib/clinic/doctor-asset-path';
 import { createMemberClient } from '@/app/_lib/admin/members/privileged.server';
 
 /** Explicit feature registry: add exact reference checks for future content types. */
 export async function isRegisteredImage(path: string, publishedOnly: boolean): Promise<boolean> {
+  if (/^patient-reviews\/[0-9a-f-]{36}\.webp$/.test(path)) {
+    if (publishedOnly) return false;
+    const {data,error}=await createMemberClient().from('patient_reviews').select('id')
+      .or(`image_path.eq.${path},before_path.eq.${path},after_path.eq.${path},diagnostic_before_path.eq.${path},diagnostic_after_path.eq.${path}`).limit(1);
+    if(error) throw new Error('Review image lookup failed');
+    return data.length>0;
+  }
+  if (/^doctors\/presentations\/[0-9a-f-]{36}\.webp$/.test(path)) {
+    const client = createMemberClient();
+    const result = publishedOnly
+      ? await client
+          .from('doctor_presentations')
+          .select('id,doctor_presentation_links!inner(doctors!inner(status))')
+          .eq('image_path', path)
+          .eq('doctor_presentation_links.doctors.status', 'active')
+          .limit(1)
+      : await client.from('doctor_presentations').select('id').eq('image_path', path).limit(1);
+    if (result.error) throw new Error('Presentation reference lookup failed');
+    return result.data.length > 0;
+  }
+  if (isDoctorAssetPath(path, 'profile') || isDoctorAssetPath(path, 'motion')) {
+    const client = createMemberClient();
+    const query = publishedOnly
+      ? client.from('doctor_assets').select('id,doctors!inner(status)').eq('doctors.status', 'active')
+      : client.from('doctor_assets').select('id');
+    const { data, error } = await query.eq('asset_path', path).limit(1);
+    if (error) throw new Error('Resource reference lookup failed');
+    return Boolean(data?.length);
+  }
   if (/^specialties\/home\/[0-9a-f-]{36}\.webp$/.test(path)) {
     let query = createMemberClient().from('specialties').select('id').eq('image_asset_path', path);
     if (publishedOnly) query = query.eq('show_on_home', true);

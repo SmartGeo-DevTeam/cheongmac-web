@@ -29,7 +29,7 @@ import VenousCauses from '@/app/_ui/vascular/venous/causes/section';
 import VenousTreatmentItem from '@/app/_ui/vascular/venous/treatments/item';
 import { notFound } from 'next/navigation';
 
-export default function VascularVenousPage() {
+export default async function VascularVenousPage() {
   if (!isPublishedNavigationPath('/vascular/venous')) notFound();
 
   return (
@@ -103,7 +103,7 @@ export default function VascularVenousPage() {
       <ClinicSpecialistsSection
         id="vascular-venous-specialists"
         content={venousSpecialistsContent}
-        doctors={getClinicSpecialists(venousSpecialistsContent.doctorIds)}
+        doctors={await getClinicSpecialists(venousSpecialistsContent.doctorIds)}
       />
 
       {/* 공통 - 배너: 청맥병원에서 시작하는 혈관 건강 */}

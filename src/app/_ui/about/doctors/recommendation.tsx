@@ -13,6 +13,7 @@ export default function DoctorRecommendation() {
             src={`/doctors/recommend-m.png`}
             alt="recommend-m"
             fill
+            sizes="(min-width: 1280px) 1280px, 100vw"
             className="object-cover
             xl:hidden"
           />
@@ -20,6 +21,7 @@ export default function DoctorRecommendation() {
             src={`/doctors/recommend-pc.png`}
             alt="recommend-pc"
             fill
+            sizes="(min-width: 1280px) 1280px, 100vw"
             className="hidden
             xl:block xl:object-cover"
           />

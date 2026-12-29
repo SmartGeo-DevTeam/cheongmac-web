@@ -1,0 +1,417 @@
+'use client';
+import { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
+import { Button } from '@/app/_components/shadcn/button';
+import { Input } from '@/app/_components/shadcn/input';
+import { Textarea } from '@/app/_components/shadcn/textarea';
+import { Label } from '@/app/_components/shadcn/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/app/_components/shadcn/select';
+import { Spinner } from '@/app/_components/shadcn/spinner';
+import AdminImageThumbnail from '@/app/_components/admin/image-thumbnail';
+import AdminEditForm, { AdminSaveButton } from '@/app/_components/admin/edit-form';
+import type { RelatedDoctor } from '@/app/_types/clinic/presentation';
+import { saveReview } from '@/app/_lib/admin/common/patient-reviews/actions';
+import {
+  kinds,
+  base,
+  categories,
+  images,
+  imageKeys,
+  type Kind,
+  type Review,
+} from '@/app/_lib/admin/common/patient-reviews/model';
+import { Choices } from '../doctors/relations-dialog';
+import { termLabels, type Term, type TermKind } from '@/app/_lib/admin/common/patient-reviews/model';
+import { writeTerm } from '@/app/_lib/admin/common/patient-reviews/actions';
+import Editor from './editor';
+
+function PickField({
+  name,
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  name: string;
+  label: string;
+  value: string;
+  options: Record<string, string>;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={name}>{label}</Label>
+      <Select
+        value={value}
+        onValueChange={onChange}
+        onOpenChange={(open) => {
+          if (!open) return;
+          const el = document.getElementById(name);
+          if (el && innerHeight - el.getBoundingClientRect().bottom < 340)
+            el.scrollIntoView({ block: 'center', behavior: 'instant' });
+        }}
+      >
+        <SelectTrigger id={name} className="w-full">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent
+          position="popper"
+          side="bottom"
+          align="start"
+          avoidCollisions={false}
+          className="w-[var(--radix-select-trigger-width)] max-h-[min(16rem,40dvh)]"
+        >
+          {Object.entries(options).map(([key, v]) => (
+            <SelectItem key={key} value={key}>
+              {v}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <input type="hidden" name={name} value={value === 'none' ? '' : value} />
+    </div>
+  );
+}
+
+export default function ReviewForm({
+  review: r,
+  terms,
+  doctors,
+  today,
+}: {
+  review?: Review;
+  terms: Term[];
+  doctors: RelatedDoctor[];
+  today: string;
+}) {
+  const router = useRouter();
+  const [pool, setPool] = useState(terms);
+  const [adding, setAdding] = useState(false);
+  const [selected, setSelected] = useState(() => {
+    const ids = (kind: TermKind) =>
+      (r?.patient_review_terms ?? [])
+        .slice()
+        .sort((a, b) => a.position - b.position)
+        .map((x) => x.term_id)
+        .filter((id) => terms.some((t) => t.kind === kind && t.id === id));
+    return { diagnosis: ids('diagnosis'), treatment: ids('treatment') };
+  });
+  const [kind, setKind] = useState<Kind>(r?.kind ?? 'reviews'),
+    [category, setCategory] = useState(r?.category ?? '기타'),
+    [gender, setGender] = useState(r?.gender ?? 'none');
+  const original = r?.patient_review_doctors.map((x) => x.doctor_id) ?? [];
+  const [editorReady, setEditorReady] = useState(false);
+  const [ids, setIds] = useState(original),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState('');
+  const comparison = kind === 'before-after';
+  const hiddenPhotos = !comparison && imageKeys.some((k) => k !== 'image_path' && r?.[k]);
+  async function submit(form: FormData) {
+    if (busy || adding || !editorReady) return;
+    const files = imageKeys.map((k) => form.get(k)).filter((f): f is File => f instanceof File);
+    if (
+      files.some((f) => f.size > 10 * 1024 * 1024) ||
+      files.reduce((sum, f) => sum + f.size, 0) > 20 * 1024 * 1024
+    ) {
+      setError('이미지는 장당 10MB, 한 번에 총 20MB까지 저장할 수 있습니다.');
+      return;
+    }
+    if (!form.get('body')) {
+      setError('본문을 입력해 주세요.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const result = await saveReview(form);
+      if (!result.ok) {
+        setError(result.message);
+        setBusy(false);
+        return;
+      }
+      router.replace(base);
+      router.refresh();
+    } catch {
+      setError('저장 결과를 확인하지 못했습니다. 목록을 확인해 주세요.');
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="min-w-0 space-y-5">
+      <div className="flex items-center gap-3">
+        <Button asChild variant="outline" size="icon" aria-label="목록으로">
+          <Link href={base}>
+            <ArrowLeft />
+          </Link>
+        </Button>
+        <h1 className="text-2xl font-semibold">환자 후기 {r ? '수정' : '등록'}</h1>
+      </div>
+      <p className="text-sm text-cm-muted-foreground">
+        관리자 전용으로 저장됩니다. 실명이나 연락처 등 개인을 알아볼 수 있는 정보는 본문과 첨부 이미지에서
+        제외해 주세요.
+      </p>
+      <AdminEditForm
+        requireChange={!!r}
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit(new FormData(e.currentTarget));
+        }}
+      >
+        <input type="hidden" name="id" value={r?.id ?? ''} />
+        <input type="hidden" name="updated_at" value={r?.updated_at ?? ''} />
+        <div inert={busy} className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
+          <section aria-labelledby="review-group-1" className="min-w-0 rounded-xl border bg-cm-card p-5">
+            <h2 id="review-group-1" className="mb-5 flex items-center gap-3 text-lg font-semibold">
+              <span aria-hidden className="text-sm tabular-nums text-cm-muted-foreground">
+                01
+              </span>
+              기본 정보
+            </h2>
+            <div className="grid min-w-0 gap-5">
+              <div className="grid gap-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="review_date">일자 (필수)</Label>
+                  <Input type="date" id="review_date" name="review_date" defaultValue={today} required />
+                </div>
+                <PickField
+                  name="kind"
+                  label="유형"
+                  value={kind}
+                  options={kinds}
+                  onChange={(v) => setKind(v as Kind)}
+                />
+                <PickField
+                  name="category"
+                  label="진료분야"
+                  value={category}
+                  options={Object.fromEntries(categories.map((x) => [x, x]))}
+                  onChange={setCategory}
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="title">제목 (필수)</Label>
+                <Input
+                  name="title"
+                  id="title"
+                  required
+                  maxLength={200}
+                  defaultValue={r?.title}
+                  placeholder="목록에 표시할 제목"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="summary">내용</Label>
+                <Textarea id="summary" name="summary" maxLength={1000} defaultValue={r?.summary ?? ''} />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="quote">대표 키워드</Label>
+                <Input
+                  id="quote"
+                  name="quote"
+                  maxLength={1000}
+                  defaultValue={r?.quote ?? ''}
+                  placeholder="후기를 대표하는 키워드"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="keywords">서브 키워드</Label>
+                <Input
+                  id="keywords"
+                  name="keywords"
+                  defaultValue={r?.keywords.join(', ')}
+                  placeholder="쉼표로 구분해 최대 20개 입력"
+                />
+              </div>
+              <div hidden={kind !== 'interviews'}>
+                <div className="grid gap-2">
+                  <Label htmlFor="youtube">YouTube URL (필수)</Label>
+                  <Input
+                    id="youtube"
+                    name="youtube"
+                    type="url"
+                    required={kind === 'interviews'}
+                    disabled={kind !== 'interviews'}
+                    defaultValue={r?.youtube_id ? 'https://youtu.be/' + r.youtube_id : ''}
+                    placeholder="https://www.youtube.com/watch?v=…"
+                  />
+                </div>
+              </div>
+            </div>
+            <h3 className="mt-6 mb-4 border-t pt-5 font-semibold">이미지</h3>
+            <div className="grid min-w-0 gap-5">
+              <p className="text-xs text-cm-muted-foreground">
+                PNG · JPG · WebP / 장당 10MB, 한 번에 총 20MB
+              </p>
+              {imageKeys.map((k) => (
+                <div key={k} hidden={!comparison && k !== 'image_path'}>
+                  <div className="grid min-w-0 gap-2">
+                    <Label htmlFor={k}>{images[k]}</Label>
+                    {r?.[k] && (
+                      <div className="flex items-center gap-3">
+                        <AdminImageThumbnail path={r[k]} label="" />
+                        <Label>
+                          <input type="checkbox" name={'remove_' + k} />
+                          기존 이미지 제거
+                        </Label>
+                      </div>
+                    )}
+                    <Input
+                      id={k}
+                      name={k}
+                      type="file"
+                      disabled={!comparison && k !== 'image_path'}
+                      accept="image/png,image/jpeg,image/webp"
+                    />
+                  </div>
+                </div>
+              ))}
+              {hiddenPhotos && (
+                <Label>
+                  <input type="checkbox" name="confirm_type_change" required />
+                  유형을 변경하면 기존 전후 이미지가 제거됩니다. 확인했습니다.
+                </Label>
+              )}
+              <div className="grid gap-2">
+                <Label htmlFor="image_alt">이미지 설명</Label>
+                <Input name="image_alt" id="image_alt" maxLength={1000} defaultValue={r?.image_alt ?? ''} />
+              </div>
+            </div>
+          </section>
+          <section aria-labelledby="review-group-3" className="min-w-0 rounded-xl border bg-cm-card p-5">
+            <h2 id="review-group-3" className="mb-5 flex items-center gap-3 text-lg font-semibold">
+              <span aria-hidden className="text-sm tabular-nums text-cm-muted-foreground">
+                02
+              </span>
+              환자 및 진료 정보
+            </h2>
+            <div className="grid min-w-0 gap-5">
+              <div className="grid gap-2">
+                <Label htmlFor="display_name">성함 (필수)</Label>
+                <Input
+                  name="display_name"
+                  id="display_name"
+                  maxLength={40}
+                  defaultValue={r?.display_name ?? '익명'}
+                  required
+                  aria-describedby="masked-name"
+                  placeholder="익명 또는 김*숙"
+                />
+                <p id="masked-name" className="text-xs text-cm-muted-foreground">
+                  실명 대신 익명 또는 김*숙처럼 가린 성함을 입력해 주세요.
+                </p>
+              </div>
+              <div className="grid gap-3">
+                <div className="grid gap-2">
+                  <Label htmlFor="age">나이</Label>
+                  <Input id="age" name="age" type="number" min={0} max={120} defaultValue={r?.age ?? ''} />
+                </div>
+                <PickField
+                  name="gender"
+                  label="성별"
+                  value={gender}
+                  options={{ none: '미지정', 남성: '남성', 여성: '여성' }}
+                  onChange={setGender}
+                />
+              </div>
+              <Choices
+                label="담당 의료진"
+                ordered={false}
+                openBelow
+                options={doctors.map((d) => ({ ...d, disabled: d.retired && !original.includes(d.id) }))}
+                busy={busy}
+                values={ids}
+                onChange={setIds}
+              />
+              {ids.map((id) => (
+                <input type="hidden" key={id} name="doctor" value={id} />
+              ))}
+
+              {(['diagnosis', 'treatment'] as const).map((k) => (
+                <div className="grid gap-2" key={k}>
+                  <Choices
+                    label={termLabels[k]}
+                    ordered={false}
+                    openBelow
+                    busy={busy || adding}
+                    values={selected[k]}
+                    onChange={(ids) => setSelected((prev) => ({ ...prev, [k]: ids }))}
+                    options={pool.filter((t) => t.kind === k)}
+                    createOption={async (name) => {
+                      setAdding(true);
+                      try {
+                        const result = await writeTerm(k, name);
+                        if (!result.ok) return { message: result.message };
+                        const term = result.term;
+                        setPool((prev) =>
+                          [...prev.filter((t) => t.id !== term.id), term].sort((a, b) =>
+                            a.name.localeCompare(b.name, 'ko'),
+                          ),
+                        );
+                        return { id: term.id };
+                      } finally {
+                        setAdding(false);
+                      }
+                    }}
+                  />
+                  {selected[k].map((id) => (
+                    <input key={id} type="hidden" name="term" value={id} />
+                  ))}
+                  {r?.[k] && (
+                    <div className="grid gap-2">
+                      <Label htmlFor={k}>기존 {termLabels[k]} 문구 (이 후기에만 저장)</Label>
+                      <Textarea id={k} name={k} defaultValue={r[k]} maxLength={1000} />
+                    </div>
+                  )}
+                </div>
+              ))}
+              {(
+                [
+                  ['prior_treatment', '치료 전 상태'],
+                  ['after_treatment', '치료 후 경과'],
+                ] as const
+              ).map(([name, label]) => (
+                <div key={name} className="grid gap-2">
+                  <Label htmlFor={name}>{label}</Label>
+                  <Textarea name={name} id={name} maxLength={1000} defaultValue={r?.[name] ?? ''} />
+                </div>
+              ))}
+            </div>
+          </section>
+          <section aria-labelledby="review-group-2" className="min-w-0 border-t pt-6 lg:col-span-2">
+            <h2 id="review-group-2" className="mb-5 flex items-center gap-3 text-lg font-semibold">
+              <span aria-hidden className="text-sm tabular-nums text-cm-muted-foreground">
+                03
+              </span>
+              본문 (필수)
+            </h2>
+            <div className="grid min-w-0 gap-5">
+              <Editor onReady={setEditorReady} initial={r ? JSON.stringify(r.body) : undefined} />
+            </div>
+          </section>
+        </div>
+        <div className="md:sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-2 border-t bg-cm-background py-4">
+          {error && (
+            <p role="alert" className="mr-auto text-sm text-cm-destructive">
+              {error}
+            </p>
+          )}
+          <Button type="button" variant="outline" disabled={busy} onClick={() => router.push(base)}>
+            취소
+          </Button>
+          <AdminSaveButton disabled={busy || adding || !editorReady}>
+            {busy && <Spinner />}
+            {r ? '저장' : '등록'}
+          </AdminSaveButton>
+        </div>
+      </AdminEditForm>
+    </section>
+  );
+}

@@ -1,16 +1,12 @@
 import Inner from '@/app/_components/common/inner';
 import { Heart } from 'lucide-react';
-import Image from 'next/image';
-import Link from 'next/link';
-import type { DoctorType } from '@/app/_data/about/doctors/doctors';
-import { fields } from '@/app/_data/about/doctors/doctors';
+import DoctorProfileImage from '@/app/_components/clinic/doctor-profile-image';
+import DoctorPendingButton from '@/app/_components/clinic/doctor-pending-button';
+import type { PublicDoctor } from '@/app/_types/clinic/public-doctor';
 import DoctorDetailProfileHeading from './profile-heading';
 
-export default function DoctorDetailProfile({ doctor }: { doctor: DoctorType }) {
-  const specialistTitle = fields
-    .filter((field) => doctor.fieldIds.includes(field.id))
-    .map((field) => field.specialistTitle)
-    .join(' · ');
+export default function DoctorDetailProfile({ doctor }: { doctor: PublicDoctor }) {
+  const specialistTitle = doctor.qualifications.join(' · ');
 
   return (
     <section id="about-doctor-profile">
@@ -29,11 +25,12 @@ export default function DoctorDetailProfile({ doctor }: { doctor: DoctorType }) 
                   xl:aspect-628/560"
               >
                 <div className="absolute left-1/2 bottom-0 -translate-x-1/2 h-full aspect-302/360">
-                  <Image
-                    src={doctor.pathImgSrc}
-                    alt={`${doctor.name} 원장 프로필`}
-                    fill
-                    priority
+                  <DoctorProfileImage
+                    name={doctor.name}
+                    profilePath={doctor.profilePath}
+                    className="absolute inset-0 h-full w-full object-contain object-bottom"
+                    loading="eager"
+                    fetchPriority="high"
                   />
                 </div>
               </div>
@@ -50,7 +47,7 @@ export default function DoctorDetailProfile({ doctor }: { doctor: DoctorType }) 
                     className="font-bold text-gray-900 text-[20px]
                       xl:text-[34px]"
                   >
-                    {doctor.name} 원장
+                    {doctor.name} {doctor.position}
                   </h2>
                   <span
                     className="relative bottom-1 font-medium text-[#767C88] text-[12px]
@@ -65,20 +62,19 @@ export default function DoctorDetailProfile({ doctor }: { doctor: DoctorType }) 
                 >
                   <button
                     type="button"
-                    aria-label={`${doctor.name} 원장 관심 의료진`}
+                    aria-label={`${doctor.name} ${doctor.position} 관심 의료진`}
                   >
                     <Heart
                       className="text-[#B2AFAC] size-6
                         xl:size-8"
                     />
                   </button>
-                  <Link
-                    href={doctor.reservationHref}
+                  <DoctorPendingButton
                     className="px-5 py-2 rounded-full bg-orange-500 font-bold text-white text-[14px]
                       xl:px-10 xl:py-3 xl:text-[20px]"
                   >
                     진료 예약하기
-                  </Link>
+                  </DoctorPendingButton>
                 </div>
               </div>
             </div>
@@ -90,9 +86,9 @@ export default function DoctorDetailProfile({ doctor }: { doctor: DoctorType }) 
                   className="mt-2 flex items-center flex-wrap gap-2
                     xl:px-2 xl:font-semibold xl:text-[22px]"
                 >
-                  {doctor.expertise.map((expertise, index) => (
+                  {doctor.specialties.map((expertise, index) => (
                     <li
-                      key={`${expertise}-${index}`}
+                      key={expertise.id}
                       className="flex items-center gap-2"
                     >
                       {index > 0 && (
@@ -102,7 +98,7 @@ export default function DoctorDetailProfile({ doctor }: { doctor: DoctorType }) 
                             xl:h-4"
                         />
                       )}
-                      {expertise}
+                      {expertise.name}
                     </li>
                   ))}
                 </ul>
@@ -118,12 +114,12 @@ export default function DoctorDetailProfile({ doctor }: { doctor: DoctorType }) 
                     xl:text-[20px]
                   "
                 >
-                  {doctor.educations.map((education, index) => (
+                  {doctor.careers.map((education) => (
                     <li
-                      key={`${education}-${index}`}
+                      key={education.id}
                       className="relative pl-3 before:absolute before:left-0 before:top-[12.5px] before:w-1 before:h-1 before:rounded-full before:bg-gray-900"
                     >
-                      {education}
+                      {education.period ? `${education.period} · ` : null}{education.content}
                     </li>
                   ))}
                 </ul>

@@ -19,7 +19,9 @@ export type ClinicSpecialistsContent = {
 export type ClinicSpecialistData = {
   id: string;
   name: string;
-  imageSrc: string;
+  imageSrc?: string;
+  profilePath?: string | null;
+  position?: string;
   specialistTitle: string;
   detailHref: string;
 };

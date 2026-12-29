@@ -1,19 +1,15 @@
 import PageHeader from '@/app/_components/common/page-header';
 import { notFound } from 'next/navigation';
-import { getDoctorBySlug } from '@/app/_data/about/doctors/doctors';
+import { getPublicDoctorBySlug, publicPresentations } from '@/app/_lib/clinic/doctors.server';
 import DoctorDetailConsultation from '@/app/_ui/about/doctors/[slug]/consultation';
 import DoctorDetailMedia from '@/app/_ui/about/doctors/[slug]/media';
 import DoctorDetailPresentations from '@/app/_ui/about/doctors/[slug]/presentations';
 import DoctorDetailProfile from '@/app/_ui/about/doctors/[slug]/profile';
 import DoctorDetailPatientReviews from '@/app/_ui/about/doctors/[slug]/patient-reviews';
 
-export default async function DoctorDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function DoctorDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const doctor = getDoctorBySlug(slug);
+  const doctor = await getPublicDoctorBySlug(slug);
 
   if (!doctor) notFound();
 
@@ -28,7 +24,7 @@ export default async function DoctorDetailPage({
       <DoctorDetailPatientReviews />
       <DoctorDetailMedia />
       <DoctorDetailConsultation />
-      <DoctorDetailPresentations />
+      <DoctorDetailPresentations presentations={await publicPresentations(doctor.id)} />
     </>
   );
 }
