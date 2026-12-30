@@ -8,10 +8,17 @@ export const metadata: Metadata = {
   other: { google: 'notranslate' },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ko" translate="no" suppressHydrationWarning className={`${suit.className} antialiased`}>
-      <body>{children}</body>
+    <html
+      lang="ko"
+      translate="no"
+      suppressHydrationWarning
+      className={`${suit.className} antialiased`}
+    >
+      <body className="min-h-screen">{children}</body>
     </html>
   );
 }
