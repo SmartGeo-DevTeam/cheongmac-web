@@ -1,7 +1,8 @@
 import { HistorySection } from '@/app/_ui/about/introduction/history/history-section';
-import { histories } from '@/app/_data/about/introduction/history/history';
+import {historyData} from '@/app/_lib/admin/common/introduction/queries.server';
 
-export default function AboutIntroductionHistoryPage() {
+export default async function AboutIntroductionHistoryPage() {
+  const histories=await historyData();
   return (
     <>
       {histories.map((section, index) => (

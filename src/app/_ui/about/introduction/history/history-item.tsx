@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import type { HistoryYearType } from '@/app/_data/about/introduction/history/history';
 
 export default function IntroductionHistoryHistoryItem({ item }: { item: HistoryYearType }) {
@@ -8,17 +7,15 @@ export default function IntroductionHistoryHistoryItem({ item }: { item: History
       xl:pl-20 xl:first:pt-20 xl:w-1/2`}
     >
       {/* 연도별 이미지 */}
-      <div
+      {item.image&&<div
         className={`relative w-full aspect-video rounded-xl overflow-clip
         xl:max-w-152`}
       >
-        <Image
-          src={`/introduction/history/${item.year}.png`}
-          alt={`${item.year}`}
-          fill
-          className={`object-cover`}
-        />
-      </div>
+        <picture>
+          {item.desktop&&<source media="(min-width: 80rem)" srcSet={item.desktop}/>}
+          <img className="absolute inset-0 size-full object-cover" src={item.image} alt={String(item.year)}/>
+        </picture>
+      </div>}
 
       {/* 타임라인 */}
       <div

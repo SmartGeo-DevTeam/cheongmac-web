@@ -1,17 +1,19 @@
 import Inner from '@/app/_components/common/inner';
 import { Minus, Plus } from 'lucide-react';
 import Link from 'next/link';
-import { equipments, type EquipmentCategoryId } from '@/app/_data/about/equipment/equipment';
+import {equipmentList} from "@/app/_lib/admin/common/catalog/queries.server";
+import { type EquipmentCategoryId } from '@/app/_data/about/equipment/equipment';
 import EquipmentDetail from './equipment-detail';
 import { tabs } from '@/app/_data/about/equipment/tabs';
 
-export default function EquipmentCategoryList({
+export default async function EquipmentCategoryList({
   category,
   selectedId,
 }: {
   category: EquipmentCategoryId;
   selectedId?: string;
 }) {
+  const equipments=await equipmentList();
   const items = equipments.filter(
     (equipment) => equipment.category === category,
   );

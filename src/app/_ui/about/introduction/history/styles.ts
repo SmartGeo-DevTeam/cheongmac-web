@@ -14,7 +14,7 @@ const COMMON_HISTORY_STYLES: HistorySectionStylesType = {
   section: `relative`,
   background: `sticky -top-10 w-full
                xl:top-0`,
-  backgroundAspect: ``,
+  backgroundAspect: `aspect-375/420 xl:aspect-auto xl:w-screen xl:h-screen`,
   content: `relative px-8 pt-21.5
             xl:pl-80 xl:pt-55`,
   contentColor: ``,

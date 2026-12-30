@@ -1,4 +1,6 @@
 'use client';
+import {CategoryChoice} from '@/app/_components/admin/choices';
+import {createCategory} from '@/app/_lib/admin/common/organizations/actions';
 import {Toaster} from '@/app/_components/shadcn/sonner';
 import {useState} from 'react';
 import {useRouter} from 'next/navigation';
@@ -52,7 +54,7 @@ function Organizations({rows,press,kinds=[]}:Props){
  function image(key:'logo_path'|'photo_path',label:string){
   return <div className="grid gap-2"><Label htmlFor={key}>{label}</Label>
    {edit?.[key]&&<div className="flex items-center gap-3"><Logo path={edit[key]} name={edit.name}/>
-    <label className="flex gap-2 text-sm"><input type="checkbox" name={'remove_'+key}/>기존 이미지 삭제</label></div>}
+    </div>}
    <Input id={key} name={key} type="file" accept="image/png,image/jpeg,image/webp"/></div>;
  }
  return <section className="min-w-0 space-y-4">
@@ -63,7 +65,7 @@ function Organizations({rows,press,kinds=[]}:Props){
    </Select>}
    <Input className="max-w-sm" value={q} placeholder={press?'언론사 검색...':'기관명, 협약내용, 전화번호, 태그 검색...'} onChange={e=>{search(e.target.value);setPage(1);}}/>
    <Button variant="outline" onClick={()=>{search('');setFilter('all');setPage(1);}}>초기화</Button>
-   <Button className="ml-auto" disabled={!press&&!kinds.length} onClick={()=>open(null)}>등록</Button>
+   <Button className="ml-auto"  onClick={()=>open(null)}>등록</Button>
   </div>
   <div className="overflow-hidden rounded-md border"><Table>
    <TableHeader><TableRow>{headers.map(h=><TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
@@ -89,9 +91,7 @@ function Organizations({rows,press,kinds=[]}:Props){
     <form key={edit?.id??'new'} className="grid gap-5" onSubmit={e=>{e.preventDefault();void save(new FormData(e.currentTarget));}}>
      <input type="hidden" name="id" value={edit?.id??''}/><input type="hidden" name="updated_at" value={edit?.updated_at??''}/>
      {!press&&<>{image('logo_path','로고')}{image('photo_path','커버 이미지 (선택)')}</>}
-     {press?<input type="hidden" name="kind" value="press"/>:<div className="grid gap-2"><Label htmlFor="kind">구분</Label>
-      <Select name="kind" defaultValue={edit?.kind??kinds[0]?.code}><SelectTrigger id="kind" className="w-full"><SelectValue/></SelectTrigger>
-      <SelectContent>{options}</SelectContent></Select></div>}
+     {press?<input type="hidden" name="kind" value="press"/>:<CategoryChoice field="kind" limit={50} busy={busy} initial={edit?.kind??kinds[0]?.code} items={kinds.map(k=>({id:k.code,name:k.name}))} create={createCategory}/>}
      <div className="grid gap-2"><Label htmlFor="name">{press?'언론사 이름':'기관명'}</Label><Input name="name" id="name" required maxLength={120} defaultValue={edit?.name}/></div>
      {press&&image('logo_path','로고')}
      {!press&&<>

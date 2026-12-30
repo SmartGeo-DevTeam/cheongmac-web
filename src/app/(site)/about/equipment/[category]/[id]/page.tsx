@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import EquipmentCategoryDetail from '@/app/_ui/about/equipment/category-list';
 import isEquipmentCategoryId from '@/app/_lib/about/equipment/is-equipment-category-id';
-import { getEquipmentById } from '@/app/_data/about/equipment/equipment';
+import {equipmentList} from '@/app/_lib/admin/common/catalog/queries.server';
 
 export default async function EquipmentDetailPage({
   params,
@@ -9,7 +9,7 @@ export default async function EquipmentDetailPage({
   params: Promise<{ category: string; id: string }>;
 }) {
   const { category, id } = await params;
-  const equipment = getEquipmentById(id);
+  const equipment = (await equipmentList()).find(e=>e.id===id);
 
   if (
     !isEquipmentCategoryId(category) ||

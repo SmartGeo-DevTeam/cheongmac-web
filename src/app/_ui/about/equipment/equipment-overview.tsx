@@ -1,9 +1,11 @@
 import Inner from '@/app/_components/common/inner';
-import { equipments } from '@/app/_data/about/equipment/equipment';
+import {equipmentList} from "@/app/_lib/admin/common/catalog/queries.server";
+
 import Image from 'next/image';
 import Link from 'next/link';
 
-export default function EquipmentOverview() {
+export default async function EquipmentOverview() {
+  const equipments=await equipmentList();
   return (
     <>
       <section id="about-equipment-equipments">
@@ -20,7 +22,7 @@ export default function EquipmentOverview() {
                   <div className="relative aspect-628/340">
                     <Image
                       src={equipment.image}
-                      alt={`${equipment.title} ${equipment.model}`}
+                      alt={equipment.imageAlt || `${equipment.title} ${equipment.model}`}
                       fill
                     />
                   </div>

@@ -1,6 +1,7 @@
 export type ActivityType = {
   id: string;
   title: string;
+  color?: string;
   desc: string;
   items: {
     id: string;

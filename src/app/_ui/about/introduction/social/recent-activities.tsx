@@ -6,9 +6,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import 'swiper/css';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { recents } from '@/app/_data/about/introduction/social/recent-activities';
 
-export default function IntroductionSocialRecentActivities() {
+
+export default function IntroductionSocialRecentActivities({recents}:{recents:{id:string;imgUrl:string;title:string;date:string}[]}) {
   return (
     <section id="about-social-recent">
       <div
@@ -58,7 +58,7 @@ export default function IntroductionSocialRecentActivities() {
                     xl:rounded-xl"
                   >
                     <div className="relative aspect-video">
-                      <Image src={recent.imgUrl} alt={recent.title} fill />
+                      <Image unoptimized src={recent.imgUrl} alt={recent.title} fill />
                     </div>
 
                     <div

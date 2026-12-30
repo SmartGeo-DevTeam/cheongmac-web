@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import AdminImageThumbnail from '@/app/_components/admin/image-thumbnail';
@@ -42,8 +42,8 @@ import {
 import { Pagination, PaginationContent, PaginationItem } from '@/app/_components/shadcn/pagination';
 import AdminEditDialogContent from '@/app/_components/admin/edit-dialog-content';
 import AdminEditForm, { AdminSaveButton } from '@/app/_components/admin/edit-form';
-import OrderButtons from '@/app/_components/admin/order-buttons';
-import { saveDoctor, moveDoctor } from '@/app/_lib/admin/common/doctors/actions';
+import { OrderCell } from '@/app/_components/admin/order-buttons';
+import { saveDoctor, moveDoctor, saveDoctorLookup } from '@/app/_lib/admin/common/doctors/actions';
 import type { Doctor } from '@/app/_types/admin/doctor';
 import type { DoctorLookup } from '@/app/_types/admin/doctor-lookup';
 import DoctorAssetFields, { savePendingDoctorAssets } from './assets-dialog';
@@ -74,6 +74,7 @@ export default function DoctorTable({
   specialties: SpecialtyOption[];
 }) {
   const router = useRouter();
+  const [pending, startTransition] = useTransition();
   const [q, setQ] = useState(''),
     [page, setPage] = useState(1),
     [edit, setEdit] = useState<Doctor | null | undefined>(undefined),
@@ -134,7 +135,7 @@ export default function DoctorTable({
       }
       toast.success('저장했습니다.');
       if (close) setEdit(undefined);
-      router.refresh();
+      startTransition(() => router.refresh());
     } catch {
       toast.error('변경 결과를 확인하지 못했습니다.');
     } finally {
@@ -144,7 +145,7 @@ export default function DoctorTable({
   function move(r: Doctor, d: number) {
     const i = active.findIndex((x) => x.id === r.id),
       n = active[i + d];
-    if (n) void run(() => moveDoctor(r.id, r.updated_at, n.id, n.updated_at, d));
+    if (n && !busy && !pending) void run(() => moveDoctor(r.id, r.updated_at, n.id, n.updated_at, d));
   }
   return (
     <div className="min-w-0">
@@ -184,6 +185,7 @@ export default function DoctorTable({
                 '구분',
                 '이름',
                 '영문 이름',
+                '노출 순서',
                 '관리',
                 '생성 일시',
                 '최종 편집 일시',
@@ -243,6 +245,9 @@ export default function DoctorTable({
                   </TableCell>
                   <TableCell>{r.name}</TableCell>
                   <TableCell>{r.english_name ?? '-'}</TableCell>
+                  <TableCell className="w-px">
+                    <OrderCell index={index} count={active.length} disabled={busy || pending} label={r.name} onMove={(d) => move(r, d)} />
+                  </TableCell>
                   <TableCell>
                     <div className="flex gap-2">
                       <Button
@@ -254,20 +259,6 @@ export default function DoctorTable({
                       >
                         수정
                       </Button>
-                      {index >= 0 && (
-                        <div className="inline-flex items-center gap-2 whitespace-nowrap">
-                          <span title="표시 순서" className="mr-1 min-w-4 text-center tabular-nums">
-                            {r.sort_order}
-                          </span>
-                          <OrderButtons
-                            label={r.name}
-                            upDisabled={busy || index === 0}
-                            downDisabled={busy || index === active.length - 1}
-                            onUp={() => move(r, -1)}
-                            onDown={() => move(r, 1)}
-                          />
-                        </div>
-                      )}
                     </div>
                   </TableCell>
                   <TableCell>{fmt.format(new Date(r.created_at))}</TableCell>
@@ -277,7 +268,7 @@ export default function DoctorTable({
             })}
             {!filtered.length && (
               <TableRow>
-                <TableCell colSpan={9} className="h-24 text-center">
+                <TableCell colSpan={10} className="h-24 text-center">
                   등록된 의료진이 없습니다.
                 </TableCell>
               </TableRow>
@@ -395,7 +386,7 @@ export default function DoctorTable({
                       const result = await saveDoctor(form);
                       if (!result.ok) {
                         setBlocked(true);
-                        router.refresh();
+                        startTransition(() => router.refresh());
                         return {
                           ok: false,
                           message:
@@ -406,7 +397,7 @@ export default function DoctorTable({
                       return result;
                     } catch {
                       setBlocked(true);
-                      router.refresh();
+                      startTransition(() => router.refresh());
                       return {
                         ok: false,
                         message:
@@ -450,6 +441,12 @@ export default function DoctorTable({
                   <Choices
                     label="구분"
                     options={qualifications}
+                    createOption={async name=>{
+                      const f=new FormData();
+                      f.set('kind','qualification');f.set('name',name);f.set('color','#2563eb');
+                      const res=await saveDoctorLookup(f);
+                      return res.place?.id?{id:res.place.id}:{message:res.message||'등록하지 못했습니다.'};
+                    }}
                     values={relations.qualifications}
                     busy={busy || blocked}
                     onChange={(v) => setRelations({ ...relations, qualifications: v })}

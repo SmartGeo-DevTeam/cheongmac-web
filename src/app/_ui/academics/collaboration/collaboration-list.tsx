@@ -1,6 +1,6 @@
 import ContentList from '@/app/_components/content-list/content-list';
 import ContentCard from '@/app/_components/content-list/card';
-import { collaborations } from '@/app/_data/academics/collaboration/collaborations';
+import type { CollaborationType } from '@/app/_data/academics/collaboration/collaborations';
 import CollaborationPagination from './pagination';
 import CollaborationSearch from './search';
 
@@ -8,8 +8,9 @@ const PAGE_SIZE = 6;
 
 export default function CollaborationList({
   currentPage,
-  query,
+  query, collaborations,
 }: {
+  collaborations: CollaborationType[];
   currentPage: number;
   query: string;
 }) {

@@ -10,7 +10,7 @@ import PositionBadge,{themes} from '@/app/_components/admin/position-badge';
 import DeleteItem from '@/app/_components/admin/delete-item';
 import {Badge} from '@/app/_components/shadcn/badge';
 import {ArrowDown,ArrowUp} from 'lucide-react';
-import {Tabs,TabsList,TabsTrigger} from '@/app/_components/shadcn/tabs';
+import {Tabs,TabsContent,TabsList,TabsTrigger} from '@/app/_components/shadcn/tabs';
 import {Select,SelectTrigger,SelectValue,SelectContent,SelectItem} from '@/app/_components/shadcn/select';
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/app/_components/shadcn/dialog';
 import AdminImageThumbnail from '@/app/_components/admin/image-thumbnail';
@@ -92,9 +92,9 @@ export default function NewsManager({rows,groups}:Props){
  }
  return <section className="space-y-5"><Toaster/><h1 className="text-2xl font-semibold">청맥 소식</h1>
  <Tabs value={section} onValueChange={setSection}>
-  <TabsList><TabsTrigger value="list">소식 목록</TabsTrigger><TabsTrigger value="groups">구분</TabsTrigger></TabsList>
- </Tabs>
- {section==='groups'?<GroupManager rows={rows} groups={groups}/>:<>
+  <TabsList className="max-w-full h-auto! flex-wrap"><TabsTrigger value="list">소식 목록</TabsTrigger><TabsTrigger value="groups">구분</TabsTrigger></TabsList>
+ <TabsContent value="groups" className="mt-3 min-w-0"><GroupManager rows={rows} groups={groups}/></TabsContent>
+ <TabsContent value="list" className="mt-3 min-w-0 space-y-5">
  <div className="flex flex-wrap gap-2">
   <Select value={tab} onValueChange={v=>{setTab(v);setPage(1);}}>
    <SelectTrigger aria-label="구분 필터" className="min-w-36"><SelectValue/></SelectTrigger>
@@ -102,15 +102,16 @@ export default function NewsManager({rows,groups}:Props){
     {groups.map(g=><SelectItem key={g.code} value={g.code}><PositionBadge color={g.color} name={g.name}/></SelectItem>)}
    </SelectContent>
   </Select>
-  <Input value={q} className="max-w-sm" placeholder="제목, 요약, 언론사 검색" onChange={e=>{setQ(e.target.value);setPage(1);}}/><Button variant="outline" onClick={()=>{setQ('');setPage(1);setTab('all');setAsc(false);}}>초기화</Button><Button className="ml-auto" onClick={()=>open(null)}>등록</Button></div>
- <div className="overflow-x-auto rounded-lg border"><table className="w-full text-sm whitespace-nowrap"><thead className="border-b bg-cm-muted/30"><tr>{['No.','상태','구분','이미지','제목','게시일','생성 일시','최종 편집 일시','관리'].map(x=>x==='게시일'?<th key={x} aria-sort={asc?'ascending':'descending'} className="p-3 text-left font-medium">
+  <Input aria-label="제목, 요약, 언론사 검색" value={q} className="max-w-sm" placeholder="제목, 요약, 언론사 검색" onChange={e=>{setQ(e.target.value);setPage(1);}}/><Button variant="outline" onClick={()=>{setQ('');setPage(1);setTab('all');setAsc(false);}}>초기화</Button><Button className="ml-auto" onClick={()=>open(null)}>등록</Button></div>
+ <div className="overflow-x-auto rounded-lg border"><table className="w-full text-sm whitespace-nowrap"><thead className="border-b bg-cm-muted/30"><tr>{['No.','상태','상단 고정','구분','이미지','제목','게시일','생성 일시','최종 편집 일시','관리'].map(x=>x==='게시일'?<th key={x} aria-sort={asc?'ascending':'descending'} className="p-3 text-left font-medium">
  <button type="button" className="flex items-center gap-1 cursor-pointer" onClick={()=>{setAsc(!asc);setPage(1);}}>게시일{asc?<ArrowUp size={15}/>:<ArrowDown size={15}/>}</button>
  </th>:<th key={x} className="p-3 text-left font-medium">{x}</th>)}</tr></thead><tbody className="divide-y">{filtered.slice((current-1)*10,current*10).map((r,i)=><tr key={r.id} className={r.is_published?'':'bg-gray-100'}>
  <td className="p-3">{(current-1)*10+i+1}.</td>
  <td className="p-3"><Badge variant={r.is_published?'default':'secondary'}>{r.is_published?'게시 중':'임시 저장'}</Badge></td>
- <td className="p-3"><PositionBadge color={byCode.get(r.category)?.color} name={byCode.get(r.category)?.name??r.category}/></td><td className="p-3">{r.demo_key&&!r.image_path?<span className="text-xs">예시</span>:<AdminImageThumbnail path={r.image_path} label="대표 이미지" className="size-12"/>}</td><td className="p-3 whitespace-normal min-w-48">{r.is_pinned?'[고정] ':''}{r.title}</td><td className="p-3">{r.published_date}</td><td className="p-3">{fmt.format(new Date(r.created_at))}</td>
+ <td className="p-3"><Badge variant={r.is_pinned?'blue':'secondary'}>{r.is_pinned?'고정':'미고정'}</Badge></td>
+ <td className="p-3"><PositionBadge color={byCode.get(r.category)?.color} name={byCode.get(r.category)?.name??r.category}/></td><td className="p-3">{r.demo_key&&!r.image_path?<span className="text-xs">예시</span>:<AdminImageThumbnail path={r.image_path} label="대표 이미지" className="size-12"/>}</td><td className="p-3 whitespace-normal min-w-48">{r.title}</td><td className="p-3">{r.published_date}</td><td className="p-3">{fmt.format(new Date(r.created_at))}</td>
  <td className="p-3">{fmt.format(new Date(r.updated_at))}</td>
  <td className="p-3"><Button variant="outline" size="sm" onClick={()=>open(r)}>수정</Button>
- <DeleteItem label={r.title} onDelete={()=>remove(r)}/></td></tr>)}{!filtered.length&&<tr><td colSpan={9} className="p-10 text-center text-cm-muted-foreground">등록된 소식이 없습니다.</td></tr>}</tbody></table></div>
+ <DeleteItem label={r.title} onDelete={()=>remove(r)}/></td></tr>)}{!filtered.length&&<tr><td colSpan={10} className="p-10 text-center text-cm-muted-foreground">{rows.length?'검색 결과가 없습니다.':'등록된 소식이 없습니다.'}</td></tr>}</tbody></table></div>
  <div className="flex items-center justify-between text-sm"><span>총 {filtered.length}건</span><div className="flex items-center gap-2"><Button variant="outline" size="sm" disabled={current===1} onClick={()=>setPage(current-1)}>이전</Button>{current} / {total}<Button variant="outline" size="sm" disabled={current===total} onClick={()=>setPage(current+1)}>다음</Button></div></div>
- </>}</section>;}
+ </TabsContent></Tabs></section>;}

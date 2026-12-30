@@ -23,8 +23,8 @@ export async function saveCommunityNews(form:FormData){
  if(id){const {data,error}=await db.from('community_news_content').select('image_path').eq('id',id).eq('updated_at',version).maybeSingle();if(error||!data)return {ok:false,message:'최신 상태를 확인해 주세요.'};old=data.image_path;}
  if(!remove){try{const file=form.get('image');if(file instanceof File&&file.size)fresh=(await uploadManagedImage('community/news',file,'still')).path;}catch{if(fresh)await cleanup(fresh);return {ok:false,message:'이미지 형식 또는 용량을 확인해 주세요.'};}}
 
- const image_path=fresh||(get('remove_image')==='on'?null:old);
- const {error}=await db.rpc('admin_save_community_news',{p_actor:access.admin.id,p_id:id,p_version:version,p_delete:remove,p_data:remove?{}:{category,outlet_id,image_alt,clear_demo:get('remove_image')==='on',title,excerpt,body,published_date,article_url,image_path,is_pinned:get('is_pinned')==='on',is_published:get('is_published')==='on'}});
+ const image_path=fresh||old;
+ const {error}=await db.rpc('admin_save_community_news',{p_actor:access.admin.id,p_id:id,p_version:version,p_delete:remove,p_data:remove?{}:{category,outlet_id,image_alt,clear_demo:!!fresh,title,excerpt,body,published_date,article_url,image_path,is_pinned:get('is_pinned')==='on',is_published:get('is_published')==='on'}});
  if(error){if(fresh&&/^22|^23|^40|^42/.test(error.code))await cleanup(fresh);return {ok:false,message:'저장하지 못했습니다. 입력값 또는 최신 상태를 확인해 주세요.'};}
  if(old&&(remove||old!==image_path))await cleanup(old);
  for(const p of ['/','/admin/common/news','/admin/audit-logs','/community/news','/community/notice'])revalidatePath(p);
@@ -45,4 +45,14 @@ export async function saveNewsGroup(form:FormData){
  for(const path of ['/','/admin/common/news','/admin/audit-logs','/community/news','/community/notice'])revalidatePath(path);
  revalidatePath('/community/news/[id]','page');
  return {ok:true,message:'구분을 저장했습니다.'};
+}
+
+export async function createCategory(name:string){
+ const form=new FormData();
+ form.set('operation','save');form.set('color','#2563eb');
+ form.set('name',name);form.set('title',name);form.set('kind','group');
+ const result=await saveNewsGroup(form);
+ if(!result.ok)return {message:result.message};
+ const {data}=await createMemberClient().from('news_categories').select('code').eq('name',name).single();
+ return data?{id:String(data.code)}:{message:'등록 결과를 확인해 주세요.'};
 }

@@ -83,7 +83,7 @@ export async function POST(request: Request) {
       } catch {
         return fail('이미지 형식, 용량 또는 저장소를 확인해 주세요.', 422);
       }
-    } else if (get('remove') === '1') fields.image_path = null;
+    }
     const { data, error } = await client.rpc('admin_write_presentation', {
       p_actor: access.admin.id,
       p_id: id || null,

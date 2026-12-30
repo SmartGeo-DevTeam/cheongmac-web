@@ -36,7 +36,7 @@ export async function saveOrganization(form:FormData){
    if(file instanceof File&&file.size){
     const {path}=await uploadManagedImage(folder,file,'still');
     fresh.push(path);paths[key]=path;
-   }else if(get('remove_'+key)==='on')paths[key]=null;
+   }
   }
  }catch{await cleanup(fresh);return {ok:false,message:'이미지 용량과 형식을 확인해 주세요.'};}
  const {error}=await db.rpc('admin_organization',{p_actor:access.admin.id,p_id:id,p_version:version,p_delete:remove,
@@ -63,4 +63,14 @@ export async function savePartnerKind(form:FormData){
  if(error)return {ok:false,message:error.code==='23503'?'연결된 기관의 구분을 먼저 변경해 주세요.':error.code==='23505'?'이미 등록된 구분입니다.':'입력값과 최신 상태를 확인해 주세요.'};
  for(const p of ['/','/guide/partner','/admin/common/partners','/admin/audit-logs'])revalidatePath(p);
  return {ok:true,message:remove?'삭제했습니다.':'저장했습니다.'};
+}
+
+export async function createCategory(name:string){
+ const form=new FormData();
+ form.set('operation','save');form.set('color','#2563eb');
+ form.set('name',name);form.set('title',name);form.set('kind','group');
+ const result=await savePartnerKind(form);
+ if(!result.ok)return {message:result.message};
+ const {data}=await createMemberClient().from('organization_kinds').select('code').eq('name',name).single();
+ return data?{id:String(data.code)}:{message:'등록 결과를 확인해 주세요.'};
 }

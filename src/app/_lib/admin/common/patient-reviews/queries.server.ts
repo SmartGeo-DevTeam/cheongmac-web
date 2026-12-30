@@ -14,7 +14,7 @@ export async function listReviews(): Promise<
     const { data, error } = await client
       .from('patient_reviews')
       .select(
-        'id,kind,title,specialty_id,specialty:specialties!reviews_specialty_fk(name),review_date,display_name,created_at,updated_at,image_path,motion_path,is_published,is_demo,home_motion_order,before_path,after_path,patient_review_doctors(doctor_id)',
+        'id,kind,type_code,title,specialty_id,specialty:specialties!reviews_specialty_fk(name),review_date,display_name,created_at,updated_at,image_path,motion_path,is_published,is_demo,home_motion_order,before_path,after_path,patient_review_doctors(doctor_id)',
       )
       .order('review_date', { ascending: false })
       .order('created_at', { ascending: false })
@@ -26,7 +26,7 @@ export async function listReviews(): Promise<
       if (['PGRST205', '42P01', 'PGRST200', 'PGRST204', '42703'].includes(error.code))
         return {
           message:
-            '후기 테이블 또는 의료진 연결 정보를 찾지 못했습니다. SQL 039~044 적용 상태와 Supabase 스키마를 확인해 주세요.',
+            '후기 테이블 또는 의료진 연결 정보를 찾지 못했습니다. SQL 039~044 및 056 적용 상태와 Supabase 스키마를 확인해 주세요.',
         };
       if (error.code === '42501') return { message: '치료 후기 조회 권한을 확인해 주세요.' };
       return { message: '후기 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.' };
@@ -91,4 +91,11 @@ export async function reviewSpecialties(currentId?: string | null, diagnosisIds:
   }
   choices.none = '기타';
   return choices;
+}
+
+export async function listReviewTypes():Promise<import('./model').ReviewType[]>{
+ await requireAdmin();
+ const {data,error}=await createMemberClient().from('review_types').select('*').order('created_at').order('code');
+ if(error)throw Error('치료유형 조회 실패. SQL 056을 확인하세요.');
+ return data;
 }

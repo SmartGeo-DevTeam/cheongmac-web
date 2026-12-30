@@ -1,5 +1,6 @@
 import type { EquipmentType } from '@/app/_data/about/equipment/equipment';
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import RichBody from '@/app/_components/common/rich-body';
 import Image from 'next/image';
 import Link from 'next/link';
 import EquipmentDetailSection from './detail-section';
@@ -24,7 +25,7 @@ export default function EquipmentDetail({
         >
           <Image
             src={equipment.image}
-            alt={`${equipment.title} ${equipment.model}`}
+            alt={equipment.imageAlt || `${equipment.title} ${equipment.model}`}
             fill
             className="object-cover"
           />
@@ -170,6 +171,7 @@ export default function EquipmentDetail({
                   className={`
                     ${isMultiple ? 'xl:col-span-2' : ''}`}
                 >
+                  {(!images.length||isMultiple||!!images[0].label&&images[0].label!==caseItem.title)&&<h4 className="mb-2 font-semibold">{caseItem.title}</h4>}
                   <ul
                     className={`grid grid-cols-1
                       ${isMultiple ? 'xl:grid-cols-2 xl:gap-6' : ''}
@@ -188,7 +190,7 @@ export default function EquipmentDetail({
                             >
                               <Image
                                 src={image.src}
-                                alt={caseItem.title}
+                                alt={('alt' in image && image.alt)||caseItem.title}
                                 fill
                                 className="object-cover"
                               />
@@ -222,6 +224,7 @@ export default function EquipmentDetail({
           </ul>
         </EquipmentDetailSection>
       )}
+      {detail?.body&&<RichBody body={JSON.parse(detail.body)}/>}
     </article>
   );
 }

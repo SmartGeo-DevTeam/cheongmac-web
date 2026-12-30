@@ -9,9 +9,8 @@ import 'swiper/css';
 import 'swiper/css/pagination';
 import { Autoplay, Pagination } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { collaborations } from '@/app/_data/academics/collaboration/collaborations';
+import type { CollaborationType } from '@/app/_data/academics/collaboration/collaborations';
 
-const heroCollaborations = collaborations.filter((item) => item.isHero);
 
 const handleAutoplay = (swiper: SwiperType) => {
   const isDesktop = window.matchMedia('(min-width: 1280px)').matches;
@@ -27,7 +26,9 @@ const handleAutoplay = (swiper: SwiperType) => {
   }
 };
 
-export default function CollaborationHero() {
+export default function CollaborationHero({collaborations}:{collaborations:(CollaborationType & {heroOrder:number|null})[]}) {
+  const heroCollaborations=collaborations.filter(r=>r.isHero).sort((a,b)=>(a.heroOrder??0)-(b.heroOrder??0));
+  if(!heroCollaborations.length)return null;
   return (
     <section id="academics-collaboration-hero">
       <div className="bg-subtle">
@@ -99,7 +100,7 @@ export default function CollaborationHero() {
                 <SwiperSlide key={slide.id}>
                   <div className="relative w-full aspect-410/260 overflow-hidden rounded-xl">
                     <Image
-                      src={slide.image}
+                      unoptimized src={slide.image}
                       alt={slide.alt}
                       fill
                       className="object-cover"

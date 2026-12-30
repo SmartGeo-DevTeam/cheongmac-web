@@ -17,7 +17,6 @@ import { Input } from '@/app/_components/shadcn/input';
 import { Label } from '@/app/_components/shadcn/label';
 import { Textarea } from '@/app/_components/shadcn/textarea';
 import { Spinner } from '@/app/_components/shadcn/spinner';
-import { Switch } from '@/app/_components/shadcn/switch';
 import {
   Select,
   SelectContent,
@@ -84,8 +83,7 @@ export default function PresentationTable({
   const [edit, setEdit] = useState<Row | null | undefined>(),
     [busy, setBusy] = useState(false);
   const [ids, setIds] = useState<string[]>([]),
-    [category, setCategory] = useState(''),
-    [remove, setRemove] = useState(false);
+    [category, setCategory] = useState('');
   const [start, setStart] = useState(''),
     [end, setEnd] = useState('');
   const names = (r: Row) =>
@@ -112,7 +110,6 @@ export default function PresentationTable({
     setPlace(p?.activity_place_id ?? '');
     setStart(p?.start_date ?? '');
     setEnd(p?.end_date ?? '');
-    setRemove(false);
     setEdit(p);
   }
   async function submit(form: FormData) {
@@ -361,20 +358,11 @@ export default function PresentationTable({
               <input type="hidden" name="id" value={edit?.id ?? ''} />
               <input type="hidden" name="updated_at" value={edit?.updated_at ?? ''} />
               <fieldset disabled={busy} className="grid min-w-0 gap-5">
-                {edit?.image_path && (
-                  <div className="flex items-center gap-2">
-                    <Switch id="remove-pres" checked={remove} onCheckedChange={setRemove} />
-                    <Label htmlFor="remove-pres">기존 이미지 삭제</Label>
-                    <input type="hidden" name="remove" value={remove ? '1' : '0'} />
-                  </div>
-                )}
-                {!remove && (
-                  <ImageFileField
+                <ImageFileField
                     kind="presentation"
                     label="관련 이미지 (선택)"
                     path={edit?.image_path ?? ''}
                   />
-                )}
                 <div className="grid grid-cols-2 gap-3">
                   <div className="grid gap-2">
                     <Label htmlFor="pres-start">시작일</Label>

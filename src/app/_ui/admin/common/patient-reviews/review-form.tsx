@@ -82,13 +82,13 @@ function PickField({
 }
 
 export default function ReviewForm({
-  review: r,
+  types,review: r,
   specialties,
   terms,
   doctors,
   today,
 }: {
-  review?: Review;
+  types:import('@/app/_lib/admin/common/patient-reviews/model').ReviewType[];review?: Review;
   specialties: Record<string,string>;
   terms: Term[];
   doctors: RelatedDoctor[];
@@ -107,7 +107,9 @@ export default function ReviewForm({
         .filter((id) => terms.some((t) => t.kind === kind && t.id === id));
     return { diagnosis: ids('diagnosis'), treatment: ids('treatment') };
   });
-  const [kind, setKind] = useState<Kind>(r?.kind ?? 'reviews'),
+  const [code,setCode]=useState<string>(r?.type_code||r?.kind||'reviews');
+  const kind=types.find(t=>t.code===code)?.kind||'reviews';
+  const 
     [specialtyId, setSpecialtyId] = useState(r?.specialty_id ?? 'none'),
     [gender, setGender] = useState(r?.gender ?? 'none');
   const original = r?.patient_review_doctors.map((x) => x.doctor_id) ?? [];
@@ -128,10 +130,6 @@ export default function ReviewForm({
         {path && (
           <div className="flex items-center gap-3">
             <AdminImageThumbnail path={path} label={images[key].replace(/ 이미지$/, '')} className="size-20" />
-            <Label>
-              <input type="checkbox" name={'remove_' + key} />
-              기존 이미지 제거
-            </Label>
           </div>
         )}
         <Input id={key} name={key} aria-describedby={key === 'image_path' ? undefined : key + '-hint'} type="file" accept={key === "motion_path" ? "image/png,image/gif" : "image/png,image/jpeg,image/webp"} />
@@ -176,7 +174,7 @@ export default function ReviewForm({
             <ArrowLeft />
           </Link>
         </Button>
-        <h1 className="text-2xl font-semibold">치료 후기 {r ? '수정' : '등록'}</h1>
+        <h1 className="text-2xl font-semibold">치료 사례 {r ? '수정' : '등록'}</h1>
       </div>
       <p className="text-sm text-cm-muted-foreground">
         관리자 전용으로 저장됩니다. 실명이나 연락처 등 개인을 알아볼 수 있는 정보는 본문과 첨부 이미지에서
@@ -205,13 +203,8 @@ export default function ReviewForm({
                   <Label htmlFor="review_date">일자 (필수)</Label>
                   <Input type="date" id="review_date" name="review_date" defaultValue={today} required />
                 </div>
-                <PickField
-                  name="kind"
-                  label="유형"
-                  value={kind}
-                  options={kinds}
-                  onChange={(v) => setKind(v as Kind)}
-                />
+                <input type="hidden" name="kind" value={kind}/>
+                <PickField name="type_code" label="치료유형" value={code} options={Object.fromEntries(types.map(t=>[t.code,t.name]))} onChange={setCode}/>
                 <PickField
                   name="specialty_id"
                   label="진료분야"
@@ -277,7 +270,7 @@ export default function ReviewForm({
               {imageField('image_path')}
               {imageField('motion_path')}
               <p className="text-xs text-cm-muted-foreground">메인페이지에 노출할 수 있는 GIF 또는 PNG입니다. 회원에게 공개할 수 있도록 동의받은 비식별 이미지만 등록해 주세요.</p>
-              <p className="text-sm text-cm-muted-foreground">회원 전용 · 로그인한 회원만 치료 후기를 열람할 수 있습니다.</p>
+              <p className="text-sm text-cm-muted-foreground">회원 전용 · 로그인한 회원만 치료 사례를 열람할 수 있습니다.</p>
               {r?.is_demo && <p className="text-sm text-cm-muted-foreground">시안용 예시 후기입니다.</p>}
               <div className="grid gap-2">
                 <Label htmlFor="image_alt">이미지 설명</Label>

@@ -1,3 +1,4 @@
+import {collaborationItems} from '@/app/_lib/admin/common/academics/queries.server';
 import PageHeader from '@/app/_components/common/page-header';
 import CollaborationHero from '@/app/_ui/academics/collaboration/hero';
 import CollaborationList from '@/app/_ui/academics/collaboration/collaboration-list';
@@ -26,6 +27,7 @@ export default async function AcademicsCollaborationPage({
     Array.isArray(params.query) ? params.query[0] : (params.query ?? '')
   ).trim();
 
+  const collaborations=await collaborationItems();
   return (
     <>
       <PageHeader
@@ -33,8 +35,8 @@ export default async function AcademicsCollaborationPage({
         desc={`국내외 활발한 학술 교류를 통해 축적된 임상 노하우를 공유하며 \n 대한민국 혈관의학의 발전을 선도합니다.`}
       />
 
-      <CollaborationHero />
-      <CollaborationList currentPage={currentPage} query={query} />
+      <CollaborationHero collaborations={collaborations} />
+      <CollaborationList collaborations={collaborations} currentPage={currentPage} query={query} />
     </>
   );
 }

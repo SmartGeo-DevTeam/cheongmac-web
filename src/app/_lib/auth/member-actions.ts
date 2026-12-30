@@ -1,6 +1,6 @@
 'use server';
 
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { memberClient, memberOrigin } from './member.server';
 import { memberCookie, memberPath, returnCookie } from './member';
@@ -15,7 +15,7 @@ export async function startLogin(form: FormData) {
     const { data, error } = await client.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: memberOrigin() + '/signin/callback',
+        redirectTo: memberOrigin((await headers()).get('origin')) + '/signin/callback',
         skipBrowserRedirect: true,
         ...(provider === 'custom:naver' ? { scopes: 'openid' } : {}),
       },

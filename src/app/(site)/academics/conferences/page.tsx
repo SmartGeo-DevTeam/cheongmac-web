@@ -1,9 +1,11 @@
+import {conferenceItems} from '@/app/_lib/admin/common/academics/queries.server';
 import PageHeader from '@/app/_components/common/page-header';
 import ConferencesHero from '@/app/_ui/academics/conferences/conference-hero';
 import ConferencesList from '@/app/_ui/academics/conferences/conference-list';
 import ConferencesMessage from '@/app/_ui/academics/conferences/message';
 
-export default function AcademicsConferencesPage() {
+export default async function AcademicsConferencesPage() {
+  const {years,hero}=await conferenceItems();
   return (
     <>
       <PageHeader
@@ -12,8 +14,8 @@ export default function AcademicsConferencesPage() {
       />
 
       <ConferencesMessage />
-      <ConferencesHero />
-      <ConferencesList />
+      {hero.length>0&&<ConferencesHero items={hero}/>}
+      {years.length>0&&<ConferencesList key={years.map(y=>y.year).join()} conferenceYears={years}/>}
     </>
   );
 }

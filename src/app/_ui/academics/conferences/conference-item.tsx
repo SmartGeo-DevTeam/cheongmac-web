@@ -51,7 +51,7 @@ export default function ConferencesItem({ item }: { item: ConferenceItemType }) 
           className="relative my-5 w-full aspect-628/400 rounded-xl overflow-clip
           xl:shrink-0 xl:w-85"
         >
-          <Image src={item.image.src} alt={item.image.alt} fill />
+          <Image unoptimized src={item.image.src} alt={item.image.alt} fill />
         </div>
       )}
     </li>

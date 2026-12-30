@@ -30,6 +30,7 @@ import {
   SelectItem,
 } from '@/app/_components/shadcn/select';
 import AdminImageThumbnail from '@/app/_components/admin/image-thumbnail';
+import PositionBadge from "@/app/_components/admin/position-badge";
 import { kinds, base, type ReviewRow as Row } from '@/app/_lib/admin/common/patient-reviews/model';
 import type { RelatedDoctor } from '@/app/_types/clinic/presentation';
 const fmt = new Intl.DateTimeFormat('ko-KR', {
@@ -37,7 +38,7 @@ const fmt = new Intl.DateTimeFormat('ko-KR', {
   dateStyle: 'short',
   timeStyle: 'short',
 });
-export default function PatientReviewTable({ rows, doctors }: { rows: Row[]; doctors: RelatedDoctor[] }) {
+export default function PatientReviewTable({ rows, doctors,types }: {types:import('@/app/_lib/admin/common/patient-reviews/model').ReviewType[]; rows: Row[]; doctors: RelatedDoctor[] }) {
   const [kind, setKind] = useState('all'),
     [doctor, setDoctor] = useState('all'),
     [query, setQuery] = useState(''),
@@ -47,7 +48,7 @@ export default function PatientReviewTable({ rows, doctors }: { rows: Row[]; doc
     r.patient_review_doctors.map((d) => names.get(d.doctor_id)).join(', ') || '미지정';
   const data = rows.filter(
     (r) =>
-      (kind === 'all' || r.kind === kind) &&
+      (kind === 'all' || (r.type_code||r.kind) === kind) &&
       (doctor === 'all' || r.patient_review_doctors.some((d) => d.doctor_id === doctor)) &&
       [r.title, r.display_name, r.specialty?.name ?? '기타', linked(r)]
         .join(' ')
@@ -69,16 +70,10 @@ export default function PatientReviewTable({ rows, doctors }: { rows: Row[]; doc
     { header: '일자', accessorKey: 'review_date' },
     {header:'열람 권한',cell:({row})=><Badge variant="secondary">{row.original.is_demo?'예시 · ':''}회원 전용</Badge>},
     {
-      header: '유형',
-      cell: ({ row }) => (
-        <Badge
-          variant={
-            row.original.kind === 'interviews' ? 'purple' : row.original.kind === 'reviews' ? 'blue' : 'green'
-          }
-        >
-          {kinds[row.original.kind]}
-        </Badge>
-      ),
+      header:'치료유형',cell:({row})=>{
+       const r=row.original, type=types.find(t=>t.code===(r.type_code||r.kind));
+       return <PositionBadge name={type?.name||kinds[r.kind]} color={type?.color}/>;
+      },
     },
     { header: '진료분야', id: 'specialty', accessorFn: (row) => row.specialty?.name ?? '기타' },
     {
@@ -130,7 +125,7 @@ export default function PatientReviewTable({ rows, doctors }: { rows: Row[]; doc
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">전체 유형</SelectItem>
-            {Object.entries(kinds).map(([v, label]) => (
+            {types.map(({code:v,name:label}) => (
               <SelectItem key={v} value={v}>
                 {label}
               </SelectItem>
@@ -158,7 +153,7 @@ export default function PatientReviewTable({ rows, doctors }: { rows: Row[]; doc
         </Select>
         <Input
           className="h-8 max-w-sm"
-          aria-label="치료 후기 검색"
+          aria-label="치료 사례 검색"
           placeholder="제목, 환자 표시명, 진료분야, 의료진 검색"
           value={query}
           onChange={(e) => {
@@ -183,7 +178,7 @@ export default function PatientReviewTable({ rows, doctors }: { rows: Row[]; doc
         </Button>
       </div>
       <div className="overflow-hidden rounded-md border">
-        <Table aria-label="치료 후기 목록">
+        <Table aria-label="치료 사례 목록">
           <TableHeader>
             {table.getHeaderGroups().map((g) => (
               <TableRow key={g.id}>
@@ -204,7 +199,7 @@ export default function PatientReviewTable({ rows, doctors }: { rows: Row[]; doc
             {!data.length && (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-28 text-center text-cm-muted-foreground">
-                  {rows.length ? '검색 결과가 없습니다.' : '등록된 치료 후기가 없습니다.'}
+                  {rows.length ? '검색 결과가 없습니다.' : '등록된 치료 사례가 없습니다.'}
                 </TableCell>
               </TableRow>
             )}

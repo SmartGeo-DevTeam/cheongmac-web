@@ -13,8 +13,9 @@ export default function IntroductionSocialActivityCard({
         xl:space-y-2"
       >
         <h3
+          style={{"--category-color":activities.color} as React.CSSProperties}
           className="relative pl-6 text-mo-title-2
-          before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:size-4 before:rounded-full before:bg-accent-ai
+          before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:size-4 before:rounded-full before:bg-[var(--category-color,#176854)]
           after:absolute after:left-1.25 after:top-1/2 after:-translate-y-1/2 after:size-2 after:rounded-full after:bg-white
           xl:pl-8 xl:text-pc-title-2
           xl:before:size-5
@@ -36,7 +37,7 @@ export default function IntroductionSocialActivityCard({
               className="relative w-full aspect-video rounded-xl overflow-clip
             xl:"
             >
-              <Image src={activity.imgUrl} alt={activity.title} fill />
+              <Image unoptimized src={activity.imgUrl} alt={activity.title} fill />
             </div>
             <p
               className="mt-3 text-mo-body-1

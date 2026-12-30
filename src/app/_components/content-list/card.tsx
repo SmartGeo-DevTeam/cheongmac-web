@@ -47,7 +47,7 @@ export default function ContentCard({
         className={`relative w-full overflow-hidden bg-gray-100 ${aspectClass}`}
       >
         {media.type === 'single' ? (
-          <Image unoptimized={typeof media.src==='string' && media.src.startsWith('/api/resources/patient-reviews/')}
+          <Image unoptimized={typeof media.src==='string' && media.src.startsWith('/api/resources/')}
             src={media.src}
             alt={media.alt}
             fill

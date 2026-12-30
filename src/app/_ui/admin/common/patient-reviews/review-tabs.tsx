@@ -22,18 +22,20 @@ import { Label } from '@/app/_components/shadcn/label';
 import { Spinner } from '@/app/_components/shadcn/spinner';
 import { termLabels, type Term, type TermKind } from '@/app/_lib/admin/common/patient-reviews/model';
 import { writeTerm } from '@/app/_lib/admin/common/patient-reviews/actions';
+import ReviewTypes from './review-types';
 const kinds: TermKind[] = ['treatment'];
-export default function ReviewTabs({ children, terms }: { children: ReactNode; terms: Term[] }) {
+export default function ReviewTabs({ children, terms,types }: {types:import('@/app/_lib/admin/common/patient-reviews/model').ReviewType[]; children: ReactNode; terms: Term[] }) {
   return (
     <Tabs defaultValue="reviews">
       <TabsList>
-        <TabsTrigger value="reviews">치료 후기 목록</TabsTrigger>
+        <TabsTrigger value="reviews">치료 사례 목록</TabsTrigger>
         {kinds.map((k) => (
           <TabsTrigger key={k} value={k}>
             {termLabels[k]}
           </TabsTrigger>
         ))}
-      </TabsList>
+      <TabsTrigger value="types">치료유형</TabsTrigger></TabsList>
+      <TabsContent value="types"><ReviewTypes types={types}/></TabsContent>
       <TabsContent value="reviews">{children}</TabsContent>
       {kinds.map((k) => (
         <TabsContent key={k} value={k}>

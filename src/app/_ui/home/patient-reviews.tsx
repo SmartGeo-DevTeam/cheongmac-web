@@ -256,7 +256,7 @@ export default function HomePatientReviews({member,cards,motion}:Props) {
                 xl:text-sm
               "
                 >
-                  {member?(card?.demo?'화면 확인용 예시 데이터입니다.':'치료 후기 상세 내용을 확인하세요.'):'치료 후 사진과 상세 후기는 로그인 후 확인할 수 있습니다.'}
+                  {member?(card?.demo?'화면 확인용 예시 데이터입니다.':'치료 후기 상세 내용을 확인하세요.'):'로그인하면 치료 후 사진을 선명하게 보고 상세 후기를 읽을 수 있습니다.'}
                 </p>
                 <Link
                 href={detail}

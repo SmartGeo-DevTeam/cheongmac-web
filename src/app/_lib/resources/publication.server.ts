@@ -4,6 +4,21 @@ import { createMemberClient } from '@/app/_lib/admin/members/privileged.server';
 
 /** Explicit feature registry: add exact reference checks for future content types. */
 export async function isRegisteredImage(path: string, publishedOnly: boolean): Promise<boolean> {
+  if (/^introduction\/[0-9a-f-]{36}\.webp$/.test(path)){
+    const {data,error}=await createMemberClient().from('introduction_entries').select('id').or('image_path.eq.'+path+',desktop_path.eq.'+path).limit(1);
+    if(error)throw Error('Introduction lookup failed');
+    return data.length>0;
+  }
+  if (/^equipment\/[a-f0-9-]{36}\.webp$/.test(path)){
+    const {data,error}=await createMemberClient().from('hospital_catalog').select('id').eq('kind','equipment').contains('assets',[path]).limit(1);
+    if(error)throw Error('Equipment lookup failed');
+    return data.length>0;
+  }
+  if (/^academics\/[0-9a-f-]{36}\.webp$/.test(path)) {
+    const {data,error}=await createMemberClient().from('academic_posts').select('id').eq('image_path',path).limit(1);
+    if(error)throw Error('Academic image lookup failed');
+    return !!data.length;
+  }
   if (/^patient-reviews\/[0-9a-f-]{36}\.(webp|gif)$/.test(path)) {
     if(publishedOnly)return false;
     const q=createMemberClient().from('patient_reviews').select('id').or(`image_path.eq.${path},before_path.eq.${path},after_path.eq.${path},diagnostic_before_path.eq.${path},diagnostic_after_path.eq.${path},motion_path.eq.${path}`);

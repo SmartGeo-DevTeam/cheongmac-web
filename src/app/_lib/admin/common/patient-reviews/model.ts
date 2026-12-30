@@ -17,6 +17,7 @@ export const imageKeys = Object.keys(images) as ImageKey[];
 export type ReviewRow = {
   id: string;
   kind: Kind;
+  type_code?:string;
   title: string;
   specialty_id: string | null;
   specialty: { name: string } | null;
@@ -76,3 +77,5 @@ export function videoId(value: string) {
 export const termLabels = { diagnosis: '진단명', treatment: '치료 방법' } as const;
 export type TermKind = keyof typeof termLabels;
 export type Term = { id: string; kind: TermKind; name: string; created_at: string; updated_at: string };
+
+export type ReviewType={code:string;name:string;color:string;kind:Kind;created_at:string;updated_at:string};

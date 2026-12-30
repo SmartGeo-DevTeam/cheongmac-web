@@ -90,7 +90,10 @@ export default function DoctorCard({
       </Link>
       <DoctorFavorite id={doctor.id} name={doctor.name} size="size-5 xl:size-7"
         className="absolute right-2 top-3 xl:left-6 xl:right-auto xl:top-6" />
-      <DoctorPendingButton className="mt-3 w-full cursor-pointer rounded-lg bg-orange-500 py-3 text-center text-[15px] font-bold text-white xl:absolute xl:bottom-0 xl:right-0 xl:mt-0 xl:w-[calc(50%-0.75rem)] xl:rounded-full xl:text-[16px]">예약하기</DoctorPendingButton>
+      <div className="mt-3 grid grid-cols-2 overflow-clip rounded-lg text-center text-[15px] font-bold text-white xl:absolute xl:bottom-0 xl:right-0 xl:mt-0 xl:w-[calc(50%-0.75rem)] xl:gap-2 xl:rounded-none xl:text-[16px]">
+        <Link href={`/about/doctors/${encodeURIComponent(doctor.slug)}`} className="bg-green-300 py-3 xl:rounded-full">상세보기</Link>
+        <DoctorPendingButton className="cursor-pointer bg-orange-500 py-3 xl:rounded-full">예약하기</DoctorPendingButton>
+      </div>
 
       
     </li>

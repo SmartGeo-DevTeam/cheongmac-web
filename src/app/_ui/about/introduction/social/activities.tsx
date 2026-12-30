@@ -1,8 +1,8 @@
 import Inner from '@/app/_components/common/inner';
-import { activities } from '@/app/_data/about/introduction/social/activities';
+import type { ActivityType } from '@/app/_data/about/introduction/social/activities';
 import IntroductionSocialActivityCard from './activity-card';
 
-export default function IntroductionSocialActivities() {
+export default function IntroductionSocialActivities({activities}:{activities:ActivityType[]}) {
   return (
     <section id="about-social-activity">
       <div

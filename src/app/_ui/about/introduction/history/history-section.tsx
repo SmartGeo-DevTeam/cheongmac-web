@@ -19,7 +19,7 @@ export function HistorySection({
           {/* 섹션 소개 */}
           <div className={`${styles.background} ${styles.backgroundAspect}`}>
             {/* 모바일 이미지 */}
-            <Image
+            <Image unoptimized
               src={section.background.mobile}
               alt=""
               fill
@@ -27,7 +27,7 @@ export function HistorySection({
             />
 
             {/* PC 이미지 */}
-            <Image
+            <Image unoptimized
               src={section.background.desktop}
               alt=""
               fill

@@ -49,7 +49,7 @@ export async function saveDoctorLookup(
     revalidatePath('/admin/common/activities');
     revalidatePath('/admin/common/doctors');
     revalidatePath('/admin/audit-logs');
-    return kind === 'activity_place' ? { ok: true, place: data } : { ok: true };
+    return kind === 'activity_place' || kind === 'qualification' ? { ok: true, place: data } : { ok: true };
   } catch {
     return { ok: false, message: '저장 결과를 확인하지 못했습니다. 목록을 새로고침해 주세요.' };
   }

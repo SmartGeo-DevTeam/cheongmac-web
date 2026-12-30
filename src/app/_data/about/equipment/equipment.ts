@@ -18,6 +18,7 @@ export type EquipmentCaseType = {
 };
 
 export type EquipmentDetailType = {
+  body?: string;
   /** 장비의 영문 분류명 (상세 화면의 영문 소제목) */
   englishName?: string;
   /** 장비 소개 */
@@ -36,6 +37,7 @@ export type EquipmentType = {
   title: string;
   model: string;
   image: string;
+  imageAlt?: string;
   detail?: EquipmentDetailType;
 };
 

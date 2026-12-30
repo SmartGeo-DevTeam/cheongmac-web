@@ -5,12 +5,28 @@ import { createServerClient } from '@supabase/ssr';
 import { getSupabaseConfig } from '@/app/_lib/supabase/config';
 import { isMember, memberCookie } from './member';
 
-export function memberOrigin() {
-  const origin = process.env.MEMBER_APP_ORIGIN ||
-    (process.env.NODE_ENV === 'development' ? 'http://localhost:3000' : process.env.ADMIN_APP_ORIGIN);
-  if (!origin || !/^https:\/\//.test(origin) && !/^http:\/\/localhost(:\d+)?$/.test(origin)
-      || new URL(origin).origin !== origin) throw Error('Invalid MEMBER_APP_ORIGIN');
-  return origin;
+// Only accept exact application origins. Never build OAuth URLs from an arbitrary Host.
+export function memberOrigin(requestOrigin: string | null) {
+  const production = 'https://cheongmac-web.vercel.app';
+  if (requestOrigin === production) return production;
+
+  const development = process.env.NODE_ENV === 'development';
+  if (development && requestOrigin && /^http:\/\/localhost(:[0-9]+)?$/.test(requestOrigin)
+      && new URL(requestOrigin).origin === requestOrigin) return requestOrigin;
+
+  const configured = process.env.MEMBER_APP_ORIGIN || process.env.ADMIN_APP_ORIGIN;
+  if (configured) {
+    const url = new URL(configured);
+    const host = url.hostname.replace(/\.$/, '');
+    const local = host === 'localhost' || host.endsWith('.localhost') ||
+      host === '[::1]' || host === '0.0.0.0' || host.startsWith('127.');
+    if (!local && url.protocol === 'https:' && !url.username && !url.password &&
+        url.pathname === '/' && !url.search && !url.hash &&
+        (!requestOrigin || requestOrigin === url.origin)) return url.origin;
+  }
+  if (!requestOrigin && process.env.VERCEL_ENV === 'production') return production;
+  if (!requestOrigin && development) return 'http://localhost:3000';
+  throw Error('Invalid MEMBER_APP_ORIGIN');
 }
 
 export async function memberClient() {

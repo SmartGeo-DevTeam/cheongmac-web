@@ -1,8 +1,13 @@
+'use client';
+import {useState} from 'react';
 import Inner from '@/app/_components/common/inner';
 import ConferencesAward from './award';
-import { conferences } from '@/app/_data/academics/conferences/featured-conferences';
+import Image from 'next/image';
 
-export default function ConferencesHero() {
+export default function ConferencesHero({items}:{items:{title:string;image:string;alt:string;topic:string;award:string}[]}) {
+  const [index,setIndex]=useState(0);
+  const active=index%items.length;
+  const conferences=items[active];
   return (
     <section id="academics-conferences-hero">
       <div
@@ -20,6 +25,11 @@ export default function ConferencesHero() {
             >
               · 주요 발표 ·
             </p>
+            {items.length>1&&<div className="mt-4 flex justify-end gap-4 text-white">
+              <button type="button" onClick={()=>setIndex((active+items.length-1)%items.length)}>‹ 이전 발표</button>
+              <span aria-live="polite">{active+1} / {items.length}</span>
+              <button type="button" onClick={()=>setIndex((active+1)%items.length)}>다음 발표 ›</button>
+            </div>}
             <div
               className="mt-8 px-5
               xl:mt-16.5 xl:px-0 xl:grid xl:grid-cols-2 xl:gap-25"
@@ -30,16 +40,16 @@ export default function ConferencesHero() {
                 xl:before:left-2 xl:before:-top-14 xl:before:translate-x-0 xl:before:w-7/10"
               >
                 <div
-                  className="relative z-10 w-full aspect-628/400 rounded-xl bg-[url('/conferences/temp-1.png')] bg-cover bg-center bg-no-repeat
+                  className="relative z-10 w-full aspect-628/400 rounded-xl overflow-clip bg-cover bg-center bg-no-repeat
                   xl:rounded-[20px]"
-                />
+                ><Image unoptimized fill className="object-cover" src={conferences.image} alt={conferences.alt}/></div>
               </div>
 
               <div
                 className="mt-5
                 xl:mt-10"
               >
-                <ConferencesAward label={conferences.award} variant="featured" />
+                {conferences.award&&<ConferencesAward label={conferences.award} variant="featured" />}
                 <h3
                   className="mt-2 leading-[150%] font-bold text-inverse text-[20px]
                   xl:mt-1 xl:text-pc-title-2"

@@ -1,7 +1,7 @@
 import Inner from '@/app/_components/common/inner';
 import Image from 'next/image';
 
-export default function IntroductionSocialMessage() {
+export default function IntroductionSocialMessage({message}:{message:{title:string;imgUrl:string;desc:string}}) {
   return (
     <section id="about-social-message">
       <div
@@ -18,8 +18,8 @@ export default function IntroductionSocialMessage() {
             xl:aspect-square xl:rounded-xl xl:overflow-clip"
             >
               <Image
-                src={`/introduction/social/hands.png`}
-                alt="hands"
+                src={message.imgUrl} unoptimized
+                alt=""
                 fill
                 className="object-cover"
               />
@@ -32,17 +32,13 @@ export default function IntroductionSocialMessage() {
                 className="text-mo-label text-accent
               xl:text-[16px]"
               >
-                마음을 나누는 일, 나눔으로 잇는 건강한 지역사회
+                {message.title}
               </p>
               <p
-                className="text-mo-title-1
+                className="whitespace-pre-line text-mo-title-1
               xl:text-pc-title-1"
               >
-                우리의 작은 실천이 모여
-                <br />
-                따뜻한 세상을
-                <br />
-                연결한다고 믿습니다.
+                {message.desc}
               </p>
             </div>
           </div>

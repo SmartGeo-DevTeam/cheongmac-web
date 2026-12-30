@@ -3,9 +3,9 @@
 import Inner from '@/app/_components/common/inner';
 import { useState } from 'react';
 import ConferencesYear from './conference-year';
-import { conferenceYears } from '@/app/_data/academics/conferences/conference-years';
+import type { ConferenceYearType } from '@/app/_data/academics/conferences/conference-years';
 
-export default function ConferencesList() {
+export default function ConferencesList({conferenceYears}:{conferenceYears:ConferenceYearType[]}) {
   const [selectedYear, setSelectedYear] = useState(conferenceYears[0].year);
 
   return (

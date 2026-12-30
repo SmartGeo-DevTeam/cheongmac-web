@@ -78,7 +78,6 @@ export async function saveReview(form: FormData): Promise<{ ok: boolean; message
     totalBytes += file.size;
     if (file.size > 10 * 1024 * 1024 || totalBytes > 20 * 1024 * 1024)
       return fail('이미지는 장당 10MB, 한 번에 총 20MB까지 저장할 수 있습니다.');
-    if (form.has('remove_' + key)) return fail('교체할 이미지의 기존 이미지 제거 체크를 해제해 주세요.');
   }
   const client = createMemberClient();
   const paths: Record<ImageKey, string | null> = {
@@ -108,7 +107,7 @@ export async function saveReview(form: FormData): Promise<{ ok: boolean; message
         if (key === 'motion_path' && !['image/gif','image/png'].includes(file.type)) throw Error('GIF or PNG required');
         paths[key] = (await uploadManagedImage('patient-reviews', file, key === 'motion_path' && file.type === 'image/gif' ? 'gif' : 'still')).path;
         fresh.push(paths[key]);
-      } else if (form.has('remove_' + key)) paths[key] = null;
+      }
     }
   } catch {
     await cleanup(fresh);
@@ -124,7 +123,7 @@ export async function saveReview(form: FormData): Promise<{ ok: boolean; message
       diagnosis_ids: [...new Set(form.getAll('diagnosis_id').map(String))],
       is_published: true,
       term_ids: [...new Set(form.getAll('term').map(String))],
-      kind,
+      kind,type_code:get('type_code')||kind,
       title,
       specialty_id,
       review_date,
@@ -205,4 +204,14 @@ export async function writeTerm(
   revalidatePath('/admin/home/reviews');
   revalidatePath('/admin/audit-logs');
   return { ok: true, term: data };
+}
+
+export async function saveReviewType(form:FormData){
+ const access=await checkAdminAccess();
+ if(!access.ok)return {ok:false,message:'권한이 없습니다.'};
+ const get=(k:string)=>String(form.get(k)||'').trim();
+ const {error}=await createMemberClient().rpc('admin_review_type',{p_actor:access.admin.id,p_code:get('code')||null,p_version:get('updated_at')||null,p_name:get('name'),p_color:get('color'),p_kind:get('kind'),p_delete:get('operation')==='delete'});
+ if(error)return {ok:false,message:error.code==='23503'?'기본 유형이나 사용 중인 유형은 삭제할 수 없습니다.':error.code==='23505'?'이미 등록한 이름입니다.':'입력값과 최신 상태를 확인해 주세요.'};
+ revalidatePath(base,'layout');revalidatePath('/admin/audit-logs');
+ return {ok:true,message:'변경했습니다.'};
 }

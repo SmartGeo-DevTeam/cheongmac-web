@@ -1,4 +1,5 @@
 export type HistoryYearType = {
+  image?: string; desktop?:string;
   year: number;
   events: string[];
 };
