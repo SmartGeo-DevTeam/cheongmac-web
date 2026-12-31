@@ -25,7 +25,7 @@ export default async function DoctorDetailPage({ params }: { params: Promise<{ s
       <DoctorDetailProfile doctor={doctor} />
       <DoctorDetailPatientReviews reviews={reviews} />
       <DoctorDetailMedia videos={doctor.youtubeIds} />
-      <DoctorDetailConsultation />
+      <DoctorDetailConsultation doctorId={doctor.id} />
       <DoctorDetailPresentations presentations={presentations} />
     </>
   );

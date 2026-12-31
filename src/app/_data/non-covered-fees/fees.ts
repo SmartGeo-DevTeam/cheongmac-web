@@ -24,7 +24,6 @@ function fee(
     subcategory,
     code,
     name,
-    classification: '-',
     price,
     materialIncluded: included,
     medicationIncluded: included,

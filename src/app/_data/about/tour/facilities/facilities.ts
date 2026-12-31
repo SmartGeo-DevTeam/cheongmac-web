@@ -6,7 +6,7 @@ export const facilityCategories = [
   { id: 'convenience', label: '편의시설' },
 ] as const;
 
-export type FacilityCategoryId = (typeof facilityCategories)[number]['id'];
+export type FacilityCategoryId = string;
 
 export type FacilityType = {
   id: string;

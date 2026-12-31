@@ -22,9 +22,9 @@ export const feedbackCategories = [
 export type FeedbackCategory = (typeof feedbackCategories)[number]['value'];
 
 export default function FeedbackFeedbackForm({
-  initialCategory,
+  initialCategory,doctors,kinds,
 }: {
-  initialCategory: FeedbackCategory;
+  initialCategory: FeedbackCategory;kinds:{value:FeedbackCategory;label:string}[];doctors:{id:string;name:string}[];
 }) {
   const router = useRouter();
   const [category, setCategory] = useState<FeedbackCategory>(initialCategory);
@@ -67,7 +67,7 @@ export default function FeedbackFeedbackForm({
         message?: string;
       };
       if (response.ok && result.saved === true) {
-        router.push('/community/feedback');
+        window.alert('고객의 소리가 접수되었습니다.');router.replace('/community/feedback');
         return;
       }
       setNotice(result.message ?? '요청을 처리하지 못했습니다.');
@@ -110,7 +110,7 @@ export default function FeedbackFeedbackForm({
               aria-label="글 분류"
               className="flex flex-wrap gap-2"
             >
-              {feedbackCategories.map((item) => (
+              {kinds.map((item) => (
                 <button
                   key={item.value}
                   type="button"
@@ -129,6 +129,13 @@ export default function FeedbackFeedbackForm({
             </div>
           </FormField>
 
+          <FormField label="관련 의료진" htmlFor="feedback-doctor">
+            <select className="w-full rounded-lg border p-3" name="doctor_id" id="feedback-doctor">
+              <option value="">선택 안 함</option>
+              {doctors.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}
+            </select>
+          </FormField>
+          {category==='praise'&&<label className="flex items-start gap-2 text-sm"><input type="checkbox" name="consent" className="mt-1"/>[선택] 칭찬 내용을 병원이 익명으로 편집해 고객의 소리 페이지에 게시하는 데 동의합니다. 연락처와 첨부파일은 공개하지 않습니다.</label>}
           <FormField label="제목" htmlFor="feedback-title" required>
             <FormTextInput
               id="feedback-title"

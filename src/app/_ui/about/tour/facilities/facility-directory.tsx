@@ -3,7 +3,6 @@
 import CategoryTabs from '@/app/_components/common/category-tabs';
 import Inner from '@/app/_components/common/inner';
 import {
-  facilityCategories,
   type FacilityCategoryId,
   type FacilityType,
 } from '@/app/_data/about/tour/facilities/facilities';
@@ -12,7 +11,7 @@ import { ChevronDown, Search } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
 
-export default function FacilityDirectory({facilities}:{facilities:FacilityType[]}) {
+export default function FacilityDirectory({facilities,facilityCategories}:{facilities:FacilityType[];facilityCategories:{id:string;label:string}[]}) {
   const [category, setCategory] = useState<FacilityCategoryId>('all');
   const [search, setSearch] = useState('');
   const [visibleCount, setVisibleCount] = useState(6);

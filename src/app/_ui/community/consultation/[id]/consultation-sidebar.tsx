@@ -1,131 +1,18 @@
-import { getMedicalFields } from '@/app/_lib/navigation/navigation.server';
-import { ArrowUpRight } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
+import {ArrowUpRight} from 'lucide-react';
+import {consultationList} from '@/app/_lib/community/consultation/queries.server';
+import {getMedicalFields} from '@/app/_lib/navigation/navigation.server';
 
-export default async function ConsultationSidebar() {
-  const { fields } = await getMedicalFields();
-  const recommendations = fields.filter((f) => !f.parent).slice(0, 3);
-  return (
-    <>
-      <section
-        className="mt-15
-        xl:mt-0"
-      >
-        <div
-          className="flex justify-between items-end
-          xl:flex-col xl:items-start"
-        >
-          <h2
-            className="font-bold text-[20px]
-            xl:text-pc-heading-1"
-          >
-            관련 콘텐츠
-          </h2>
-          <p
-            className="font-medium text-secondary text-[14px]
-            xl:text-[16px]"
-          >
-            진료분야별 상담 보기
-          </p>
-        </div>
-
-        <ul
-          className="mt-3 space-y-2
-          xl:mt-5"
-        >
-          {recommendations.map((item) => (
-            <li key={item.id}>
-              <Link
-                href={`/community/consultation?category=${item.id}`}
-                className="px-5 py-4 flex justify-between items-center rounded-lg bg-subtle font-medium text-[18px]
-                xl:px-6 xl:py-2.5 xl:text-[20px]"
-              >
-                <span>{item.label}</span>
-                <div
-                  className="size-10.5 flex justify-center items-center rounded-full bg-white
-                  xl:size-8"
-                >
-                  <ArrowUpRight
-                    className="size-6
-                    xl:size-5"
-                  />
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section
-        className="relative mt-20
-        xl:mt-15"
-      >
-        <h2
-          className="font-bold text-[20px]
-          xl:text-pc-heading-1"
-        >
-          이달의 칼럼
-        </h2>
-
-        <div
-          className="mt-3 px-5 pt-11.5 pb-15 rounded-xl bg-subtle
-          xl:mt-5 xl:p-6 xl:pb-15"
-        >
-          <p
-            className="w-3/5 font-medium text-[18px]
-            xl:w-full xl:leading-[170%] xl:text-[16px]"
-          >
-            자궁근종 수술 고민?
-            <br />
-            로봇 vs 복강경 vs 색전술
-            <br />
-            나에게 맞는 선택은?
-          </p>
-
-          <div
-            className="absolute right-5 bottom-5 size-10.5 flex justify-center items-center rounded-full bg-white
-            xl:size-8"
-          >
-            <ArrowUpRight
-              className="size-6
-              xl:size-5"
-            />
-          </div>
-        </div>
-      </section>
-
-      <section
-        className="relative mt-10 mb-16 px-6 pt-16 pb-35 rounded-xl bg-ai-subtle
-        xl:mt-15 xl:p-6 xl:pb-30"
-      >
-        <h3
-          className="text-mo-heading-1
-          xl:text-pc-heading-1"
-        >
-          맥GPT에게 물어보기
-        </h3>
-        <p className="mt-2 text-[16px]">
-          AI에게 물어보고 실시간으로 답변을 얻어보세요.
-        </p>
-
-        <div
-          className="absolute left-0 bottom-0 w-2/5 aspect-179/139
-          xl:w-3/5"
-        >
-          <Image src={`/consultation/ai.png`} alt="ai" fill />
-        </div>
-
-        <div
-          className="absolute right-5 bottom-5 size-10.5 flex justify-center items-center rounded-full bg-white
-            xl:size-8"
-        >
-          <ArrowUpRight
-            className="size-6
-              xl:size-5"
-          />
-        </div>
-      </section>
-    </>
-  );
+export default async function ConsultationSidebar({item}:{item:{id:number;category:string}}){
+ const [{fields},rows]=await Promise.all([getMedicalFields(),consultationList('public')]);
+ const field=fields.find(f=>f.id===item.category);
+ const score=(id:string)=>id===item.category?2:field&&fields.find(f=>f.id===id)?.group===field.group?1:0;
+ const related=rows.filter(r=>r.id!==item.id).sort((a,b)=>score(b.category)-score(a.category)).slice(0,3);
+ return <section className="mt-15 xl:mt-0"><h2 className="text-xl font-bold xl:text-pc-heading-1">관련 콘텐츠</h2>
+ <p className="mt-2 text-secondary">함께 읽어볼 공개 상담</p>
+ <ul className="mt-5 space-y-3">{related.map(r=><li key={r.id}>
+ <Link className="flex items-center justify-between gap-3 rounded-xl bg-subtle px-5 py-4" href={'/community/consultation/'+r.id}>
+ <span><span className="mb-2 block text-sm text-brand">{fields.find(f=>f.id===r.category)?.label??'기타'}</span>{r.title}</span>
+ <ArrowUpRight className="size-8 shrink-0 rounded-full bg-white p-1.5"/></Link></li>)}</ul>
+ <Link className="mt-6 block font-bold text-brand" href={'/community/consultation?category='+encodeURIComponent(item.category)}>{field?.label??'기타'} 상담 더보기 →</Link></section>
 }

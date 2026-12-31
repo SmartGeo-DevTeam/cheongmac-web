@@ -7,8 +7,7 @@ export const adminNav = [
     {title:'사회공헌',href:'/admin/common/social'},
     { title: '의료진', href: '/admin/common/doctors' },
     { title:'학술·외부 활동', href:'/admin/common/activities' },
-    { title: '층별 안내', href: '/admin/common/floors' },
-    { title: '시설 안내', href: '/admin/common/facilities' },
+    { title: '층별 및 시설 안내', href: '/admin/common/facilities' },
     { title: '첨단 의료 장비', href: '/admin/common/equipment' },
   ] },
   { title: '교육·연구', icon: GraduationCap, superOnly: false, children: [
@@ -17,6 +16,8 @@ export const adminNav = [
   ] },
   { title: '소통공간', icon: MessagesSquare, superOnly: false, children: [
     { title: '치료 사례', href: '/admin/common/patient-reviews' },
+    { title: '의학상담', href: '/admin/common/consultation' },
+    { title: '고객의 소리', href: '/admin/common/feedback' },
   ] },
   { title: '병원소식', icon: Newspaper, superOnly: false, children: [
     {title:'언론사',href:'/admin/common/press'},

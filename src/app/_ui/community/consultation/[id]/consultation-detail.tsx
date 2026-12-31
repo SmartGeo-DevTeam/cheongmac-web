@@ -6,6 +6,8 @@ import { LockKeyhole } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { type ConsultationItem } from '@/app/_data/community/consultation/consultations';
+import RichBody from '@/app/_components/common/rich-body';
+import Reply from './reply';
 import ConsultationSidebar from './consultation-sidebar';
 
 async function ConsultationCategoryBadge({ item }: { item: ConsultationItem }) {
@@ -26,7 +28,7 @@ export default function ConsultationDetail({
   item,
   listHref,
 }: {
-  item: ConsultationItem;
+  item: NonNullable<Awaited<ReturnType<typeof import('@/app/_lib/community/consultation/queries.server').consultationDetail>>>;
   listHref: string;
 }) {
   return (
@@ -77,21 +79,6 @@ export default function ConsultationDetail({
                 </div>
               </div>
 
-              {item.isPrivate ? (
-                <div className="flex min-h-64 flex-col items-center justify-center gap-3 py-12 text-center">
-                  <LockKeyhole
-                    aria-hidden="true"
-                    className="size-8 text-tertiary"
-                  />
-                  <p className="text-[15px] font-semibold">
-                    비공개 상담입니다.
-                  </p>
-                  <p className="max-w-md text-[13px] leading-6 text-secondary">
-                    작성자 확인 기능이 연결되기 전까지 비공개 문의와 답변은
-                    표시하지 않습니다.
-                  </p>
-                </div>
-              ) : (
                 <div
                   className="mt-5
                 "
@@ -111,17 +98,11 @@ export default function ConsultationDetail({
                     </div>
                   ) : null}
 
-                  <p
-                    className="mt-5 text-mo-body-2
-                    xl:font-normal text-[20px]"
-                  >
-                    {item.question}
-                  </p>
+                  <RichBody body={item.body}/>
                 </div>
-              )}
             </article>
 
-            {!item.isPrivate && item.answer ? (
+            {item.reply ? (
               <article
                 className="mt-10 px-4 py-5 rounded-[20px] border border-default
                 xl:mt-5 xl:px-15 xl:py-10"
@@ -134,12 +115,7 @@ export default function ConsultationDetail({
                     className="relative size-15 rounded-full overflow-clip
                     xl:size-22.5"
                   >
-                    <Image
-                      src="/doctors/bak-m.png"
-                      alt="doctor"
-                      fill
-                      className="object-cover"
-                    />
+                    {item.doctor?.photo?<Image src={item.doctor.photo} alt={item.doctor.name} unoptimized fill className="object-cover object-top"/>:<span className="grid size-full place-items-center bg-gray-100 text-sm">{item.doctor?.name.slice(0,1)??'의'}</span>}
                   </div>
                   <div>
                     <h3
@@ -165,18 +141,15 @@ export default function ConsultationDetail({
                   className="mt-5 text-mo-body-2
                   xl:font-normal xl:text-[20px]"
                 >
-                  <p className="mb-3">안녕하세요, <HospitalName/>입니다.</p>
-                  <p className="whitespace-pre-line break-keep">
-                    {item.answer}
-                  </p>
-                  <p className="mt-4">감사합니다.</p>
+
+                  <RichBody body={item.reply}/>
                 </div>
 
                 <p
                   className="mt-5 text-tertiary text-mo-caption
                   xl:text-pc-caption"
                 >
-                  * 본 답변은 화면 확인을 위한 예시이며, 정확한 진단은 의료진의
+                  {item.demo?"* 화면 확인용 예시입니다. ":""}정확한 진단은 의료진의
                   대면 진료가 필요합니다.
                 </p>
 
@@ -184,10 +157,11 @@ export default function ConsultationDetail({
                   className="mt-5 text-right font-medium text-tertiary text-[12px]
                   xl:text-[16px]"
                 >
-                  답변작성일 {item.date.replaceAll('-', '.')}
+                  답변작성일 {item.answered?.replaceAll('-', '.')}
                 </p>
               </article>
             ) : null}
+            {item.responder&&<Reply id={item.id} {...item.responder} initial={item.reply?JSON.stringify(item.reply):undefined}/>}
           </div>
 
           <div
@@ -204,7 +178,7 @@ export default function ConsultationDetail({
           </div>
 
           <div className="xl:col-start-2 xl:row-start-1 xl:px-7 xl:py-10 xl:h-full xl:rounded-[20px] xl:border xl:border-default">
-            <ConsultationSidebar />
+            <ConsultationSidebar item={item} />
           </div>
         </div>
       </Inner>

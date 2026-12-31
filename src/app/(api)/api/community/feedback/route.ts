@@ -1,3 +1,7 @@
+import {getAssetContainer} from '@/app/_lib/azure/client.server';
+import {createMemberClient} from '@/app/_lib/admin/members/privileged.server';
+import {uploadManagedImage} from '@/app/_lib/images/upload.server';
+import {deleteManagedImage} from '@/app/_lib/azure/blob.server';
 import { NextResponse } from 'next/server';
 import {
   isFeedbackCaptchaConfigured,
@@ -71,11 +75,26 @@ export async function POST(request: Request) {
     return error('자동입력방지 숫자가 틀렸거나 만료되었습니다. 다시 입력해 주세요.');
   }
 
-  // TODO: DB와 비공개 파일 저장소가 준비되면 검증 후 저장 및 접수번호 발급.
-  // 현재는 접수/저장을 수행하지 않습니다. 이 메시지를 접수 완료로 바꾸면 안 됩니다.
-  return NextResponse.json({
-    success: true,
-    saved: false,
-    message: '입력값 검증이 완료되었습니다. 현재는 접수 DB가 연결되지 않아 글과 첨부파일이 저장되거나 접수되지는 않습니다.',
+  const db=createMemberClient();
+  const doctor_id=stringField(body,'doctor_id',36)||null;
+  if(doctor_id){
+    const {data}=await db.from('doctors').select('id').eq('status','active').eq('id',doctor_id).maybeSingle();
+    if(!data)return error('의료진을 다시 선택하세요.');
+  }
+  let path:string|null=null;
+  if(attachment instanceof File&&attachment.size){
+    try{
+      if((await getAssetContainer().getProperties()).blobPublicAccess)return error('첨부 저장소 설정을 확인하세요.',503);
+      path=(await uploadManagedImage('feedback',attachment,attachment.type==='image/gif'?'gif':'still')).path;
+    }catch{return error('이미지를 저장하지 못했습니다. 파일을 확인하세요.')}
+  }
+  const {error:failure}=await db.from('community_feedback').insert({
+    category,title,content,name,phone:[phonePrefix,phoneMiddle,phoneLast].join('-'),
+    doctor_id,attachment:path,consent:category==='praise'&&body.get('consent')==='on'
   });
+  if(failure){
+    if(path&&/^2[23]/.test(failure.code))await deleteManagedImage(path,['feedback']).catch(()=>{});
+    return error('접수 결과를 확인하지 못했습니다.',503);
+  }
+  return NextResponse.json({success:true,saved:true});
 }

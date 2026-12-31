@@ -12,6 +12,6 @@ export const doctorSectionHeader = {
   counsel: {
     title: '의학 상담',
     buttonText: '상담 더보기',
-    href: '/',
+    href: '/community/consultation',
   },
 } as const;

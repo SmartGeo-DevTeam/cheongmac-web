@@ -36,8 +36,9 @@ function readFiltersFromUrl(consultationCategories: { id: string }[]): Consultat
   };
 }
 
-function buildListUrl(filters: ConsultationFilters) {
+function buildListUrl(filters: ConsultationFilters,scope:string) {
   const params = new URLSearchParams();
+  if(scope!=='all')params.set('scope',scope);
 
   if (filters.category !== 'all') params.set('category', filters.category);
   if (filters.query.trim()) params.set('q', filters.query.trim());
@@ -49,9 +50,10 @@ function buildListUrl(filters: ConsultationFilters) {
 }
 
 export default function ConsultationBoard({
-  items,
+  scope,items,
   initialFilters,
 }: {
+  scope:string;
   items: readonly ConsultationItem[];
   initialFilters: ConsultationFilters;
 }) {
@@ -70,7 +72,7 @@ export default function ConsultationBoard({
   const updateFilters = (next: ConsultationFilters) => {
     setFilters(next);
 
-    window.history.replaceState(window.history.state, '', buildListUrl(next));
+    window.history.replaceState(window.history.state, '', buildListUrl(next,scope));
   };
 
   // 진료분야 및 검색어 필터링
@@ -113,7 +115,7 @@ export default function ConsultationBoard({
     currentPage * PAGE_SIZE,
   );
 
-  const returnTo = buildListUrl(filters);
+  const returnTo = buildListUrl(filters,scope);
 
   const onPageChange = (page: number) => {
     updateFilters({ ...filters, page });

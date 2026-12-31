@@ -6,7 +6,7 @@ import {
   FormHint as FieldHint,
   FormAttachment,
   FormPhoneInputs,
-  FormTextarea,
+
   FormTextInput,
   FormOptions as Options,
   FormSectionHeading as SectionHeading,
@@ -15,11 +15,11 @@ import {
 import { useState, type SubmitEvent } from 'react';
 import ConsultationTurnstileCaptcha from './turnstile-captcha';
 
-/** CAPTCHA는 서버에서 실제 검증합니다. 상담 DB 저장은 추후 연결해야 합니다. */
+import Editor from '@/app/_components/admin/content-editor';
 export default function ConsultationForm() {
   const { fields } = useMedicalFields();
   const [group, setGroup] = useState('');
-  const [content, setContent] = useState('');
+  const [ready,setReady]=useState(false);
   const [attachmentError, setAttachmentError] = useState('');
   const [notice, setNotice] = useState('');
   const [captchaToken, setCaptchaToken] = useState('');
@@ -29,6 +29,7 @@ export default function ConsultationForm() {
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    if(isSubmitting||!ready)return;
     setNotice('');
 
     if (attachmentError) {
@@ -55,11 +56,12 @@ export default function ConsultationForm() {
         method: 'POST',
         body: formData,
       });
-      const result: { success?: boolean; saved?: boolean; message?: string } =
+      const result: {id?:number; success?: boolean; saved?: boolean; message?: string } =
         await response.json();
+      if(result.saved&&result.id){window.location.assign('/community/consultation/'+result.id);return;}
       setNotice(result.message ?? '요청 처리 중 문제가 발생했습니다.');
     } catch {
-      setNotice('서버 연결을 확인해 주세요. 상담 내용은 저장되지 않았습니다.');
+      setNotice('서버 연결을 확인해 주세요. 내 상담에서 접수 여부를 확인해 주세요.');
     } finally {
       setIsSubmitting(false);
       setCaptchaToken('');
@@ -84,7 +86,7 @@ export default function ConsultationForm() {
               name="isPublic"
               yesLabel="공개"
               noLabel="비공개"
-              defaultValue="yes"
+              defaultValue="no"
             />
           </Field>
 
@@ -147,18 +149,14 @@ export default function ConsultationForm() {
             required
             alignStart
           >
-            <FormTextarea
-              id="consultation-content"
-              name="content"
-              required
-              value={content}
-              onChange={(event) => setContent(event.target.value)}
-              placeholder="문의 내용을 입력하세요"
-            />
+            <div id="consultation-content" className="min-w-0">
+              <p className="mb-2 text-sm">공개글의 제목, 본문과 답변은 누구나 볼 수 있습니다. 개인 정보와 사진은 본문에 넣지 마세요. 별도 첨부한 사진은 본인, 담당 의료진, 관리자만 확인합니다.</p>
+              <Editor onReady={setReady}/>
+            </div>
           </Field>
 
           <Field label="파일 첨부" htmlFor="consultation-attachment" alignStart>
-            <FormAttachment
+            <FormAttachment stillOnly
               id="consultation-attachment"
               onErrorChange={setAttachmentError}
             />
@@ -169,7 +167,7 @@ export default function ConsultationForm() {
               name="wantsCall"
               yesLabel="희망"
               noLabel="비희망"
-              defaultValue="yes"
+              defaultValue="no"
             />
           </Field>
         </div>
@@ -246,34 +244,14 @@ export default function ConsultationForm() {
             </div>
           </Field>
 
-          <Field
-            label="비밀번호 설정"
-            required
-            alignStart
-            htmlFor="consultation-password"
-          >
-            <FormTextInput
-              id="consultation-password"
-              type="password"
-              autoComplete="new-password"
-              name="password"
-              minLength={4}
-              maxLength={20}
-              required
-              placeholder="4자리 이상 입력하세요"
-              className="xl:max-w-[320px]"
-            />
-            <FieldHint>
-              작성하신 글 확인/수정 시 필요한 비밀번호입니다.
-            </FieldHint>
-          </Field>
         </div>
       </section>
 
+      {notice&&<p role="alert" className="mt-6 text-center text-sm text-danger">{notice}</p>}
       <div className="mt-10 mb-16 flex justify-center">
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting||!ready}
           className="px-7 py-3 rounded-full bg-green-900 font-bold text-white text-[14px]
           xl:px-15 xl:text-[16px]"
         >

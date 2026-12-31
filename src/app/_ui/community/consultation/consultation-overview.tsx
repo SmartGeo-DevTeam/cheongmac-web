@@ -4,10 +4,12 @@ import { CircleAlertIcon } from 'lucide-react';
 import ConsultationBoard, {
   type ConsultationFilters,
 } from '@/app/_ui/community/consultation/consultation-board';
-import { consultationItems } from '@/app/_data/community/consultation/consultations';
+import {consultationList,viewer} from '@/app/_lib/community/consultation/queries.server';
+import Link from 'next/link';
 
 
 type SearchParams = {
+  scope?:string;
   category?: string | string[];
   q?: string | string[];
   page?: string | string[];
@@ -20,6 +22,9 @@ export default async function ConsultationOverview({
 }) {
   const { categories: consultationCategories } = await getMedicalFields();
   const params = await searchParams;
+  const {uid,doctor}=await viewer();
+  const scope=params.scope==='assigned'&&doctor?'assigned':params.scope==='mine'&&uid?'mine':'all';
+  const consultationItems=await consultationList(scope);
   const page = typeof params.page === 'string' ? Number(params.page) : 1;
   const initialFilters: ConsultationFilters = {
     category:
@@ -73,7 +78,10 @@ export default async function ConsultationOverview({
       </section>
 
       <section id="community-consultation-list">
-        <ConsultationBoard
+        {uid&&<nav className="mx-auto mt-6 flex max-w-7xl flex-wrap gap-3 px-5">
+          {([['all','전체 상담'],['mine','내 상담'],...(doctor?[['assigned','담당 상담 · '+doctor.name]]:[])]).map(([v,n])=><Link key={v} href={'/community/consultation?scope='+v} className={'rounded-full border px-4 py-2 '+(scope===v?'bg-green-900 text-white':'')}>{n}</Link>)}
+        </nav>}
+        <ConsultationBoard key={scope} scope={scope}
           items={consultationItems}
           initialFilters={initialFilters}
         />

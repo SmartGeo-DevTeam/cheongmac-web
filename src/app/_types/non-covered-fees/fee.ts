@@ -5,7 +5,6 @@ export type NonCoveredFee = {
   subcategory: string;
   code: string;
   name: string;
-  classification: string;
   /** 단위: 천원. 범위와 소수점 표시를 보존합니다. */
   price: string;
   materialIncluded: FeeInclusion;

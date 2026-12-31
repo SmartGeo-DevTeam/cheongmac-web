@@ -25,6 +25,7 @@ export default function ConsultationItem({
           query: { from: returnTo },
         }}
         className="block"
+        prefetch={false}
         aria-label={`${item.title} 상담 상세 보기`}
       >
         <div className="flex justify-between items-center">
@@ -60,6 +61,7 @@ export default function ConsultationItem({
           )}
         </h3>
 
+        {!item.doctor&&<p className="mt-2 text-sm text-secondary">{item.answeredDate?"답변 완료":"답변 대기"}</p>}
         {item.doctor && (
           <div
             className="mt-1 flex items-center gap-1
@@ -74,12 +76,7 @@ export default function ConsultationItem({
               className="relative size-6 rounded-full border border-default overflow-clip
               xl:size-12"
             >
-              <Image
-                src="/doctors/bak-m.png"
-                alt="doctor-bak"
-                fill
-                className="object-cover"
-              />
+              {item.doctor?.photo?<Image src={item.doctor.photo} alt={item.doctor.name} unoptimized fill className="object-cover object-top"/>:<span className="grid size-full place-items-center bg-gray-100 text-sm">{item.doctor?.name.slice(0,1)??'의'}</span>}
             </div>
 
             <div

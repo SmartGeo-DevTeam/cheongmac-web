@@ -2,9 +2,13 @@ import Inner from '@/app/_components/common/inner';
 import Link from 'next/link';
 import DoctorDetailDesktopMoreLink from './desktop-more-link';
 import DoctorDetailSectionHeading from './section-heading';
-import { counsels } from '@/app/_data/about/doctors/[slug]/consultations';
+import {consultationList} from '@/app/_lib/community/consultation/queries.server';
+import {getMedicalFields} from '@/app/_lib/navigation/navigation.server';
 
-export default function DoctorDetailConsultation() {
+export default async function DoctorDetailConsultation({doctorId}:{doctorId:string}) {
+  const [{fields},items]=await Promise.all([getMedicalFields(),consultationList('public',doctorId)]);
+  const counsels=items.slice(0,3).map(r=>({...r,category:fields.find(f=>f.id===r.category)?.label??'기타',href:'/community/consultation/'+r.id}));
+  if(!counsels.length)return null;
   return (
     <section id="about-doctor-counsel">
       <div

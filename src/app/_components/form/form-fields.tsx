@@ -141,8 +141,10 @@ export function FormTextarea({
 export function FormAttachment({
   id,
   onErrorChange,
+  stillOnly=false,
 }: {
   id: string;
+  stillOnly?:boolean;
   onErrorChange?: (message: string) => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -193,7 +195,7 @@ export function FormAttachment({
           id={id}
           name="attachment"
           type="file"
-          accept="image/png,image/jpeg,image/webp,image/gif"
+          accept={stillOnly?"image/png,image/jpeg,image/webp":"image/png,image/jpeg,image/webp,image/gif"}
           className="sr-only cursor-pointer file:cursor-pointer"
           tabIndex={-1}
           onChange={(event) => {
@@ -206,9 +208,9 @@ export function FormAttachment({
                       'image/png',
                       'image/jpeg',
                       'image/webp',
-                      'image/gif',
+                      ...(stillOnly?[]:['image/gif']),
                     ].includes(file.type)
-                  ? 'PNG, JPG, WEBP, GIF 이미지 파일만 첨부할 수 있습니다.'
+                  ? stillOnly?'PNG, JPG, WEBP 이미지 파일만 첨부할 수 있습니다.':'PNG, JPG, WEBP, GIF 이미지 파일만 첨부할 수 있습니다.'
                   : '';
             setError(nextError);
             onErrorChange?.(nextError);

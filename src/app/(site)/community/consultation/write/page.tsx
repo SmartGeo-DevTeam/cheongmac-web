@@ -10,6 +10,9 @@ export async function generateMetadata(){
 };
 }
 
-export default function ConsultationWritePage() {
+import {redirect} from 'next/navigation';
+import {memberId} from '@/app/_lib/community/consultation/queries.server';
+export default async function ConsultationWritePage() {
+  if(!await memberId())redirect('/signin?callbackURL=%2Fcommunity%2Fconsultation%2Fwrite');
   return <ConsultationWriteContent />;
 }

@@ -27,38 +27,7 @@ type FeedbackType = {
   feedback: string;
 };
 
-const feedbacks: FeedbackType[] = [
-  {
-    id: 'feedback-1',
-    writer: '김철준',
-    title: '박용범 원장님',
-    feedback:
-      '수술 전부터 퇴원 후 관리까지 세심하게 설명해주셔서 불안했던 마음이 놓였습니다. 정말 감사하다는 마음을 전하고 싶습니다.',
-  },
-  {
-    id: 'feedback-2',
-    writer: '강철중',
-    title: '김병주 원장님',
-    feedback:
-      '수술 전부터 퇴원 후 관리까지 세심하게 설명해주셔서 불안했던 마음이 놓였습니다. 정말 감사하다는 마음을 전하고 싶습니다.',
-  },
-  {
-    id: 'feedback-3',
-    writer: '윤도현',
-    title: '장지란 원장님',
-    feedback:
-      '수술 전부터 퇴원 후 관리까지 세심하게 설명해주셔서 불안했던 마음이 놓였습니다. 정말 감사하다는 마음을 전하고 싶습니다.',
-  },
-  {
-    id: 'feedback-4',
-    writer: '이진성',
-    title: '전진원 원장님',
-    feedback:
-      '수술 전부터 퇴원 후 관리까지 세심하게 설명해주셔서 불안했던 마음이 놓였습니다. 정말 감사하다는 마음을 전하고 싶습니다.',
-  },
-];
-
-export default function FeedbackOverview() {
+export default function FeedbackOverview({feedbacks}:{feedbacks:FeedbackType[]}) {
   const h=useHospital();
   const swiperRef = useRef<SwiperType | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -71,7 +40,7 @@ export default function FeedbackOverview() {
         desc={`칭찬도 아쉬움도, 환자분의 모든 목소리에 귀 기울입니다. \n보내주신 의견을 바탕으로 더 나은 ${h.name}을 만들어갑니다.`}
       />
 
-      <section id="community-feedback-hero">
+      {feedbacks.length>0&&<section id="community-feedback-hero">
         <div
           className="mt-5 py-10 bg-subtle 
           xl:mt-10 xl:py-20"
@@ -109,7 +78,7 @@ export default function FeedbackOverview() {
                 <Swiper
                   className="w-full [&_.swiper-wrapper]:items-stretch"
                   slidesPerView={1}
-                  loop={true}
+                  loop={feedbacks.length>3}
                   grabCursor
                   onSwiper={(swiper) => {
                     swiperRef.current = swiper;
@@ -119,7 +88,7 @@ export default function FeedbackOverview() {
                   }}
                   breakpoints={{
                     1280: {
-                      slidesPerView: 3,
+                      slidesPerView: Math.min(3,feedbacks.length),
                       spaceBetween: 24,
                     },
                   }}
@@ -196,7 +165,7 @@ export default function FeedbackOverview() {
             </div>
           </Inner>
         </div>
-      </section>
+      </section>}
 
       <section id="community-feedback-navs">
         <Inner>

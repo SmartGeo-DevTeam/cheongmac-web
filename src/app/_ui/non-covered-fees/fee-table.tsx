@@ -5,7 +5,7 @@ const columns = [
   { key: 'subcategory', label: '소분류' },
   { key: 'code', label: '코드' },
   { key: 'name', label: '명칭' },
-  { key: 'classification', label: '구분' },
+
   { key: 'price', label: '비용' },
   { key: 'materialIncluded', label: '치료재료대' },
   { key: 'medicationIncluded', label: '약제비' },

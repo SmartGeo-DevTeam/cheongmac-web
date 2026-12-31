@@ -22,7 +22,7 @@ export default async function ConsultationDetailPage({
   const { from } = await searchParams;
   const numberId = Number(id);
   if (!Number.isSafeInteger(numberId) || numberId < 1) notFound();
-  const item = getConsultationItem(numberId);
+  const item = await consultationDetail(numberId);
   if (!item) notFound();
 
   // 상세에서 목록으로 돌아갈 때 필터/검색/페이지 상태를 복원합니다.

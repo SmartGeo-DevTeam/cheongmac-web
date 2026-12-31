@@ -28,17 +28,17 @@ export const tour=cache(async():Promise<Tour>=>{
  const db=createMemberClient(),all=[];
  for(let start=0;;start+=100){
   const {data,error}=await db.from('hospital_directory').select('id,board,parent_id,payload,created_at,updated_at')
-   .in('board',['floors','facilities']).order('board').order('sort_order').range(start,start+99);
+   .in('board',['floors','facilities','facility-types']).order('board').order('sort_order').range(start,start+99);
   if(error)throw Error('시설 정보 조회 실패. SQL 059를 확인하세요.');
   all.push(...data);
   if(data.length<100)break;
  }
- return {floors:all.filter(x=>x.board==='floors'),facilities:all.filter(x=>x.board==='facilities')};
+ return {types:all.filter(x=>x.board==='facility-types'),floors:all.filter(x=>x.board==='floors'),facilities:all.filter(x=>x.board==='facilities')};
 });
 export async function publicFacilities(){
- const {floors,facilities}=await tour();
- return facilities.map(({id,parent_id,payload})=>{
+ const {floors,facilities,types}=await tour();
+ return {facilityCategories:[{id:"all",label:"전체"},...types.map(t=>({id:t.id,label:t.payload.name}))],facilities:facilities.map(({id,parent_id,payload})=>{
   const floor=floors.find(f=>f.id===parent_id)!.payload;
   return {...payload,id,floor:{code:floor.floor,label:floor.label}};
- });
+ })};
 }

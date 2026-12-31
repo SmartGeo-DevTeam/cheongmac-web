@@ -9,6 +9,7 @@ export type ConsultationFieldId = Exclude<ConsultationCategoryId, 'all'>;
 export type ConsultationDoctor = {
   name: string;
   department: string;
+  photo?:string;
 };
 
 export type ConsultationItem = {
@@ -18,6 +19,7 @@ export type ConsultationItem = {
   author?: string;
   date: string;
   isPrivate: boolean;
+  answeredDate?:string;
   hasLinkIcon?: boolean;
   doctor?: ConsultationDoctor;
   question: string;
