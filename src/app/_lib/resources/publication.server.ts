@@ -4,6 +4,11 @@ import { createMemberClient } from '@/app/_lib/admin/members/privileged.server';
 
 /** Explicit feature registry: add exact reference checks for future content types. */
 export async function isRegisteredImage(path: string, publishedOnly: boolean): Promise<boolean> {
+  if (/^tour\/[a-f0-9-]{36}\.webp$/.test(path)){
+    const {data,error}=await createMemberClient().from("hospital_directory").select("id").eq("board","facilities").contains("assets",[path]).limit(1);
+    if(error)throw Error("Facility lookup failed");
+    return data.length>0;
+  }
   if (/^introduction\/[0-9a-f-]{36}\.webp$/.test(path)){
     const {data,error}=await createMemberClient().from('introduction_entries').select('id').or('image_path.eq.'+path+',desktop_path.eq.'+path).limit(1);
     if(error)throw Error('Introduction lookup failed');

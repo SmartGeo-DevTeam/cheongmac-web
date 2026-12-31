@@ -1,15 +1,17 @@
+import {hospital} from '@/app/_lib/hospital/queries.server';
 import Inner from '@/app/_components/common/inner';
 import SectionTitle from '@/app/_components/common/section-title';
 import { ChevronRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ReactNode } from 'react';
-import { methods } from '@/app/_data/guide/reservation/methods';
+import { methods as makeList } from '@/app/_data/guide/reservation/methods';
 
 const cardClassName = `relative p-7 pb-5 flex flex-col items-start rounded-xl bg-subtle
   xl:p-10`;
 
-export default function ReservationMethods(): ReactNode {
+export default async function ReservationMethods() {
+  const methods=makeList((await hospital()).phone);
   return (
     <section id="guide-reservation-methods">
       <Inner>

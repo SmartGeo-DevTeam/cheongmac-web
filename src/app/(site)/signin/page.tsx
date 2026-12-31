@@ -1,3 +1,4 @@
+import {hospital} from '@/app/_lib/hospital/queries.server';
 import Link from 'next/link';
 import { Card } from '@/app/_components/shadcn/card';
 import { signedIn } from '@/app/_lib/auth/member.server';
@@ -5,7 +6,10 @@ import { memberPath } from '@/app/_lib/auth/member';
 import { logoutMember } from '@/app/_lib/auth/member-actions';
 import SocialLogin from '@/app/_ui/signin/social-login';
 
-export const metadata = { title: '회원 로그인 | 청맥병원', robots: { index: false, follow: false } };
+export async function generateMetadata(){
+  const h=await hospital();
+  return { title: `회원 로그인 | ${h.name}`, robots: { index: false, follow: false } };
+}
 
 export default async function SignInPage({ searchParams }: {
   searchParams: Promise<{ callbackURL?: string; error?: string }>;

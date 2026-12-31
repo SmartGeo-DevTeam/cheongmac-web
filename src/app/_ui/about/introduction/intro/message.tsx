@@ -1,3 +1,4 @@
+import {HospitalName} from '@/app/_providers/hospital';
 import Inner from '@/app/_components/common/inner';
 import Image from 'next/image';
 
@@ -31,7 +32,7 @@ export default function IntroductionIntroMessage() {
               >
                 대한민국 혈관특별시
               </p>
-              <p>청맥병원입니다.</p>
+              <p><HospitalName/>입니다.</p>
             </div>
           </div>
 
@@ -62,7 +63,7 @@ export default function IntroductionIntroMessage() {
               <p>
                 우리 몸 어디에도 혈관이 닿지 않는 곳은 없기에, 혈관 건강을
                 지키는 일은 곧 사람의 삶을 지키는 일이라 믿습니다. 2010년 개원
-                이후 청맥병원이 오직 혈관질환 한 길을 걸어온 이유입니다.
+                이후 <HospitalName/>이 오직 혈관질환 한 길을 걸어온 이유입니다.
               </p>
             </div>
             <div>
@@ -79,11 +80,11 @@ export default function IntroductionIntroMessage() {
               <p>
                 진료실 밖에서도 연구하고, 가르치고, 함께 나누는 모든 노력은 결국
                 환자를 향합니다. 더 나은 의료를 위해 끊임없이 고민하고 실천하며
-                청맥병원은 여러분과 함께, 더 멀리 나아가겠습니다.
+                <HospitalName/>은 여러분과 함께, 더 멀리 나아가겠습니다.
               </p>
             </div>
             <div>
-              <p className="font-bold text-center">- 청맥병원 일동 -</p>
+              <p className="font-bold text-center">- <HospitalName/> 일동 -</p>
             </div>
           </div>
         </Inner>

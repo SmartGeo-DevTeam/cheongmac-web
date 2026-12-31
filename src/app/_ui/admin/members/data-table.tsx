@@ -9,14 +9,16 @@ import { flexRender, getCoreRowModel, useReactTable, type ColumnDef, type Visibi
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/app/_components/shadcn/table';
 import { Badge } from '@/app/_components/shadcn/badge';
 import type { Member } from '@/app/_types/admin/member';
+import NameDialog from './name-dialog';
 import RoleChangeDialog from './role-change-dialog';
 const format = (value: string | null) => value ? new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Seoul' }).format(new Date(value)) : '—';
 const memberColumns: ColumnDef<Member>[] = [
+  { accessorKey: 'role', header: '권한', cell: ({row:{original:m}}) => m.role==='super_admin' ? <Badge variant="purple">최고 관리자</Badge> : m.role==='admin' ? <Badge variant="blue">일반 관리자</Badge> : <Badge variant="amber">승인 대기</Badge> },
   { accessorKey: 'email', enableHiding: false, header: '이메일', cell: ({ row }) => row.original.email ?? '—' },
-  { accessorKey: 'role', header: '권한', cell: ({ row }) => <Badge variant="secondary">{row.original.role === 'super_admin' ? '최고 관리자' : row.original.role === 'admin' ? '관리자' : '사용자'}</Badge> },
+  { accessorKey: 'display_name', header: '사용자 이름', cell: ({row})=>row.original.display_name || '—' },
   { accessorKey: 'created_at', header: '가입일', cell: ({ row }) => format(row.original.created_at) },
   { accessorKey: 'last_sign_in_at', header: '최근 로그인', cell: ({ row }) => format(row.original.last_sign_in_at) },
-  { id: 'actions', enableHiding: false, header: '관리', cell: ({ row }) => <RoleChangeDialog member={row.original}/> },
+  { id: 'actions', enableHiding: false, header: '관리', cell: ({ row }) => <div className="flex items-center gap-2"><NameDialog member={row.original}/><RoleChangeDialog member={row.original}/></div> },
 ];
 export default function MemberDataTable({ rows, focus, query, href, page, total }: { rows: Member[]; focus: string | null; query: string; href: string; page: number; total: number }) {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});

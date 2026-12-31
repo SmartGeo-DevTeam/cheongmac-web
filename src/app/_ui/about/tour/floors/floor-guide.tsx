@@ -1,7 +1,8 @@
 import Inner from '@/app/_components/common/inner';
-import { floors } from '@/app/_data/about/tour/floors/floors';
+import {tour} from '@/app/_lib/hospital/queries.server';
 
-export default function FloorGuide() {
+export default async function FloorGuide() {
+  const floors=(await tour()).floors.map(r=>({...r.payload,id:r.id}));
   return (
     <section id="about-tour-floors">
       <div

@@ -1,10 +1,11 @@
+import {hospital} from '@/app/_lib/hospital/queries.server';
 import Breadcrumb from '@/app/_components/common/breadcrumb';
 import PageHeader from '@/app/_components/common/page-header';
 import Body from '@/app/_components/document/body';
 import P from '@/app/_components/document/p';
 import Image from 'next/image';
 
-export default function EmailCollectionRefusalPage() {
+export default async function EmailCollectionRefusalPage() {
   return (
     <>
       <Breadcrumb />
@@ -25,7 +26,7 @@ export default function EmailCollectionRefusalPage() {
 
           <div>
             <P bold>
-              청맥병원은 본 서비스 내 이메일 주소의 무단 수집을 거부합니다.
+              {(await hospital()).name}은 본 서비스 내 이메일 주소의 무단 수집을 거부합니다.
             </P>
             <P
               className="mt-5

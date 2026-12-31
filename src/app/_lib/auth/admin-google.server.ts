@@ -11,12 +11,34 @@ function secret() {
   return Buffer.from(value, 'hex');
 }
 export function adminOrigin() {
-  const value = process.env.ADMIN_APP_ORIGIN;
-  if (!value) throw new Error('Missing ADMIN_APP_ORIGIN');
+  const value = process.env.ADMIN_APP_ORIGIN?.trim();
+  const fallback = 'https://cheongmac-web.vercel.app';
+  if (!value) {
+    if (process.env.NODE_ENV === 'development') return 'http://localhost:3000';
+    if (process.env.VERCEL_ENV === 'production') return fallback;
+    throw new Error('Missing ADMIN_APP_ORIGIN');
+  }
   const url = new URL(value);
-  if (url.origin !== value || (url.protocol !== 'https:' && !(url.protocol === 'http:' && url.hostname === 'localhost' && process.env.NODE_ENV !== 'production'))) throw new Error('Invalid ADMIN_APP_ORIGIN');
+  if (url.pathname !== '/' || url.search || url.hash || url.username || url.password)
+    throw new Error('Invalid ADMIN_APP_ORIGIN');
+  if (url.hostname === 'localhost') {
+    if (process.env.NODE_ENV === 'development' && url.protocol === 'http:') return url.origin;
+    if (process.env.VERCEL_ENV === 'production') return fallback;
+    throw new Error('Invalid ADMIN_APP_ORIGIN');
+  }
+  if (url.protocol !== 'https:') throw new Error('Invalid ADMIN_APP_ORIGIN');
   return url.origin;
 }
+
+export function adminLoginOrigin(source: string | null) {
+  if (source === 'https://cheongmac-web.vercel.app') return source;
+  if (process.env.NODE_ENV === 'development' && source === 'http://localhost:3000') return source;
+  const origin = adminOrigin();
+  if (source && source !== origin) throw Error('Unexpected admin origin');
+  return origin;
+}
+export function checkSigningKey() { secret(); }
+
 function sign(payload: string) { return createHmac('sha256', secret()).update(payload).digest('hex'); }
 export async function clearGoogleProof() { (await cookies()).delete(NAME); }
 export async function issueGoogleProof(client: Awaited<ReturnType<typeof createClient>>, providerToken: string | undefined) {
@@ -31,7 +53,7 @@ export async function issueGoogleProof(client: Awaited<ReturnType<typeof createC
   const profile = await response.json();
   if (typeof profile.sub !== 'string' || profile.email_verified !== true || !user.identities?.some(identity => identity.provider === 'google' && identity.identity_data?.sub === profile.sub)) throw new Error('Google identity mismatch');
   const payload = Buffer.from(JSON.stringify({ uid: user.id, sid: claims.session_id, exp: Math.floor(Date.now()/1000)+TTL })).toString('base64url');
-  (await cookies()).set(NAME, `${payload}.${sign(payload)}`, { httpOnly: true, secure: adminOrigin().startsWith('https:'), sameSite: 'lax', path: '/', maxAge: TTL });
+  (await cookies()).set(NAME, `${payload}.${sign(payload)}`, { httpOnly: true, secure: process.env.NODE_ENV === 'production' || process.env.ADMIN_APP_ORIGIN?.startsWith('https:') === true, sameSite: 'lax', path: '/', maxAge: TTL });
 }
 // Authentication only; STEP 06 must separately check active DB role on every protected boundary.
 export async function getGoogleAdminIdentity() {

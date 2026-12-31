@@ -1,4 +1,5 @@
 'use client';
+import BadgePalette from '@/app/_components/admin/badge-palette';
 import {CategoryChoice} from '@/app/_components/admin/choices';
 import {createCategory} from '@/app/_lib/admin/common/organizations/actions';
 import {Toaster} from '@/app/_components/shadcn/sonner';
@@ -17,7 +18,7 @@ import AdminEditDialogContent from './edit-dialog-content';
 import DeleteItem from './delete-item';
 import {asset,type PartnerKind,type Organization} from '@/app/_lib/admin/common/organizations/model';
 import {Tabs,TabsList,TabsTrigger,TabsContent} from '@/app/_components/shadcn/tabs';
-import PositionBadge,{themes} from './position-badge';
+import PositionBadge from './position-badge';
 import {saveOrganization,savePartnerKind} from '@/app/_lib/admin/common/organizations/actions';
 const fmt=new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Seoul'});
 function Logo({path,name}:{path:string|null;name:string}){
@@ -143,10 +144,7 @@ function KindTable({rows,kinds=[]}:Props){
     <form key={edit?.code??'new'} className="grid gap-5" onSubmit={e=>{e.preventDefault();void save(new FormData(e.currentTarget));}}>
      <input type="hidden" name="code" value={edit?.code??''}/><input type="hidden" name="updated_at" value={edit?.updated_at??''}/>
      <Label htmlFor="kind-name">구분명</Label><Input id="kind-name" name="name" required maxLength={50} defaultValue={edit?.name}/>
-     <fieldset><legend className="mb-2 text-sm font-medium">구분 색상</legend><div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
-      {themes.map(([key,color,name])=><label key={key} className="cursor-pointer rounded border p-1 text-center has-checked:ring-2 focus-within:ring-2">
-       <input className="sr-only" type="radio" name="color" value={color} defaultChecked={color===(edit?.color??themes[0][1])}/><PositionBadge name={name} color={color}/></label>)}
-     </div></fieldset>
+     <BadgePalette initial={edit?.color}/>
      <DialogFooter><Button disabled={busy} type="submit">저장</Button></DialogFooter>
     </form>
    </AdminEditDialogContent>

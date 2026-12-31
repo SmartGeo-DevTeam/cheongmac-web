@@ -1,9 +1,11 @@
+import {hospital} from '@/app/_lib/hospital/queries.server';
 import Inner from '@/app/_components/common/inner';
 import SectionBlock from '@/app/_components/common/section-block';
 import VeteransSectionDescription from './section-description';
 import { procedureDescription, veteransProcedure } from '@/app/_data/guide/veterans/procedure';
 
-export default function VeteransProcedure() {
+export default async function VeteransProcedure() {
+  const h=await hospital();
   return (
     <section id="guide-veterans-procedure">
       <Inner>
@@ -19,7 +21,7 @@ export default function VeteransProcedure() {
           >
             {veteransProcedure.map((item, index) => (
               <li
-                key={item.title}
+                key={item.title.replaceAll('청맥병원',()=>h.name)}
                 className="p-3 flex items-center gap-3 rounded-xl border border-default
                 xl:p-5 xl:rounded-lg"
               >
@@ -33,7 +35,7 @@ export default function VeteransProcedure() {
                   className="text-mo-body-2
                   xl:text-pc-body-2"
                 >
-                  {item.title}
+                  {item.title.replaceAll('청맥병원',()=>h.name)}
                 </h3>
               </li>
             ))}

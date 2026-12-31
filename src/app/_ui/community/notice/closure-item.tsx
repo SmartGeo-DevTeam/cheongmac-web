@@ -1,3 +1,5 @@
+'use client';
+import {useHospital} from '@/app/_providers/hospital';
 import {
   fields,
   type DoctorType,
@@ -21,6 +23,7 @@ type OffItemProps =
 
 /** 병원 휴진과 의료진 휴진에서 동일하게 사용하는 카드입니다. */
 export default function NoticeClosureItem(props: OffItemProps) {
+  const h=useHospital();
   const isHospital = props.variant === 'hospital';
 
   // 현재는 의료진 데이터의 이미지 경로를 사용합니다.
@@ -28,7 +31,7 @@ export default function NoticeClosureItem(props: OffItemProps) {
   const imageSrc = isHospital
     ? '/notice/hospital.png'
     : props.doctor.mobileImgSrc;
-  const imageAlt = isHospital ? '청맥병원' : `${props.doctor.name} 원장`;
+  const imageAlt = isHospital ? h.name : `${props.doctor.name} 원장`;
 
   const department = isHospital
     ? undefined

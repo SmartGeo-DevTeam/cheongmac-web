@@ -1,3 +1,4 @@
+import {hospital} from '@/app/_lib/hospital/queries.server';
 import PageHeader from '@/app/_components/common/page-header';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -50,12 +51,13 @@ function getReturnTo(value: string | string[] | undefined): string {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const h=await hospital();
   const { id } = await params;
   const newsId = Number(id);
   const item = Number.isSafeInteger(newsId) ? (await getPublishedNews()).find(r=>r.id===newsId) : null;
 
   return {
-    title: item ? `${item.title} | 청맥뉴스 | 청맥병원` : '청맥뉴스 | 청맥병원',
+    title: item ? `${item.title} | 청맥뉴스 | ${h.name}` : `청맥뉴스 | ${h.name}`,
     description: item?.excerpt,
   };
 }

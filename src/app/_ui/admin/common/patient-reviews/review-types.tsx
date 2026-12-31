@@ -1,4 +1,5 @@
 'use client';
+import BadgePalette from '@/app/_components/admin/badge-palette';
 import {useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {toast} from 'sonner';
@@ -8,7 +9,7 @@ import {Input} from '@/app/_components/shadcn/input';
 import {Dialog,DialogHeader,DialogTitle,DialogDescription,DialogFooter} from '@/app/_components/shadcn/dialog';
 import {Table,TableHead,TableHeader,TableBody,TableRow,TableCell} from '@/app/_components/shadcn/table';
 import Edit from '@/app/_components/admin/edit-dialog-content';
-import PositionBadge,{themes} from '@/app/_components/admin/position-badge';
+import PositionBadge from '@/app/_components/admin/position-badge';
 import DeleteItem from '@/app/_components/admin/delete-item';
 import {kinds,type ReviewType} from '@/app/_lib/admin/common/patient-reviews/model';
 import {saveReviewType} from '@/app/_lib/admin/common/patient-reviews/actions';
@@ -37,7 +38,6 @@ export default function ReviewTypes({types}:{types:ReviewType[]}){
  <input type="hidden" name="code" value={edit?.code||''}/><input type="hidden" name="updated_at" value={edit?.updated_at||''}/>
  <label className="grid gap-2">유형명<Input required maxLength={60} name="name" defaultValue={edit?.name}/></label>
  {!edit&&<label className="grid gap-2">입력 형식<select name="kind" className="rounded border p-2">{Object.entries(kinds).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>}
- <fieldset className="grid grid-cols-3 gap-3"><legend className="mb-2">배지 색상</legend>
- {themes.map(([key,color,name])=><label className="flex items-center gap-1" key={key}><input type="radio" name="color" value={color} required defaultChecked={(edit?.color||'#2563eb')===color}/><PositionBadge name={name} color={color}/></label>)}</fieldset>
+ <BadgePalette initial={edit?.color}/>
  <DialogFooter><Button disabled={busy}>저장</Button></DialogFooter></form></Edit></Dialog></div>
 }

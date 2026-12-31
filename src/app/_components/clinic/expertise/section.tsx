@@ -1,3 +1,4 @@
+import {HospitalName} from '@/app/_providers/hospital';
 import ClinicSplitHeading from '@/app/_components/clinic/split-heading';
 import ClinicSplitLayout from '@/app/_components/clinic/split-layout';
 import type { ClinicExpertiseItem as ClinicExpertiseItemType } from '@/app/_types/clinic/expertise';
@@ -15,7 +16,7 @@ type ClinicExpertiseSectionProps = {
 export default function ClinicExpertiseSection({
   id,
   items,
-  label = '청맥병원의 남다른 전문성',
+  label = <><HospitalName/>의 남다른 전문성</>,
   title = (
     <>
       혈관만 봅니다

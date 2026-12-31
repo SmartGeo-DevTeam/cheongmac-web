@@ -1,12 +1,13 @@
 'use client';
+import BadgePalette from '@/app/_components/admin/badge-palette';
 import DeleteDoctorItem from '@/app/_components/admin/delete-doctor-item';
-import PositionBadge, { themes } from './position-badge';
+import PositionBadge from './position-badge';
 import { Spinner } from '@/app/_components/shadcn/spinner';
 import RelatedActivityTable from './related-activity-table';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { Badge } from '@/app/_components/shadcn/badge';
+
 import { Button } from '@/app/_components/shadcn/button';
 import { Input } from '@/app/_components/shadcn/input';
 import { Label } from '@/app/_components/shadcn/label';
@@ -288,27 +289,8 @@ export default function LookupTable({
                 readOnly={busy}
               />
             </div>
-            <input type="hidden" name="color" value={color} />
-            {kind !== 'activity_place' && (
-              <div className="grid gap-2">
-                <Label>{label} 색상</Label>
-                <div className="flex flex-wrap gap-2">
-                  {themes.map(([variant, hex, name]) => (
-                    <Button
-                      type="button"
-                      key={variant}
-                      aria-pressed={color === hex}
-                      disabled={busy}
-                      variant="outline"
-                      className={color === hex ? 'ring-2 ring-cm-ring' : ''}
-                      onClick={() => setColor(hex)}
-                    >
-                      <Badge variant={variant}>{name}</Badge>
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            )}
+            {kind === 'activity_place' ? <input type="hidden" name="color" value={color}/> :
+              <BadgePalette initial={color} onChange={setColor} disabled={busy}/>}
             <DialogFooter>
               <AdminSaveButton disabled={busy || !/^#[0-9a-f]{6}$/i.test(color)}>
                 {busy && <Spinner />}저장

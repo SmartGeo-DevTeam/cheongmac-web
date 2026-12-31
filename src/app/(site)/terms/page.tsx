@@ -1,10 +1,11 @@
+import {hospital} from '@/app/_lib/hospital/queries.server';
 import Breadcrumb from '@/app/_components/common/breadcrumb';
 import PageHeader from '@/app/_components/common/page-header';
 import Body from '@/app/_components/document/body';
 import List from '@/app/_components/document/list';
 import P from '@/app/_components/document/p';
 
-export default function TermsPage() {
+export default async function TermsPage() {
   return (
     <>
       <Breadcrumb />
@@ -15,7 +16,7 @@ export default function TermsPage() {
         <div>
           <P bold>제1조 (목적)</P>
           <P>
-            이 약관은 청맥병원(이하 "병원")이 제공하는 홈페이지 서비스의 이용
+            이 약관은 {(await hospital()).name}(이하 "병원")이 제공하는 홈페이지 서비스의 이용
             조건 및 절차, 병원과 회원의 권리·의무를 규정함을 목적으로 합니다.
           </P>
         </div>

@@ -1,3 +1,4 @@
+import {hospital} from '@/app/_lib/hospital/queries.server';
 import ClinicBanner from '@/app/_components/clinic/banner';
 import ClinicBestCasesSection from '@/app/_components/clinic/best-cases/section';
 import ClinicDiseases from '@/app/_components/clinic/diseases/section';
@@ -146,7 +147,7 @@ export default async function VascularArterialPage() {
       {/* 공통 - 배너: 청맥병원에서 시작하는 혈관 건강 */}
       <ClinicBanner
         id="vascular-arterial-health-banner"
-        {...vascularHealthBanner}
+        {...vascularHealthBanner} heading={(await hospital()).name+'에서 시작하는'}
       />
 
       {/* 공통 - 자주 묻는 질문 */}

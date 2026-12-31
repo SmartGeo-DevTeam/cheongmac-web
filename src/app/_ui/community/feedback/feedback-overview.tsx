@@ -1,4 +1,5 @@
 'use client';
+import {useHospital} from '@/app/_providers/hospital';
 
 import Inner from '@/app/_components/common/inner';
 import MaskedName from '@/app/_components/common/masked-name';
@@ -58,6 +59,7 @@ const feedbacks: FeedbackType[] = [
 ];
 
 export default function FeedbackOverview() {
+  const h=useHospital();
   const swiperRef = useRef<SwiperType | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -66,7 +68,7 @@ export default function FeedbackOverview() {
       <PageHeader
         desktopLineBreak
         title="고객의 소리"
-        desc={`칭찬도 아쉬움도, 환자분의 모든 목소리에 귀 기울입니다. \n보내주신 의견을 바탕으로 더 나은 청맥병원을 만들어갑니다.`}
+        desc={`칭찬도 아쉬움도, 환자분의 모든 목소리에 귀 기울입니다. \n보내주신 의견을 바탕으로 더 나은 ${h.name}을 만들어갑니다.`}
       />
 
       <section id="community-feedback-hero">
@@ -333,7 +335,7 @@ export default function FeedbackOverview() {
                     className="text-tertiary text-mo-body-2
                     xl:mt-1 xl:text-pc-body-2"
                   >
-                    051-804-1119 (병원 운영시간 내)
+                    {h.phone} (병원 운영시간 내)
                   </p>
                 </div>
               </li>

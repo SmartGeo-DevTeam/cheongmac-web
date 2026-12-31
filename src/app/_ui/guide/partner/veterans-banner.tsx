@@ -1,9 +1,11 @@
+import {hospital} from '@/app/_lib/hospital/queries.server';
 import Inner from '@/app/_components/common/inner';
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { veteransBanner } from '@/app/_data/guide/partner/veterans-banner';
 
-export default function PartnerVeteransBanner() {
+export default async function PartnerVeteransBanner() {
+  const h=await hospital();
   return (
     <section id="guide-partner-veterans">
       <Inner>
@@ -22,7 +24,7 @@ export default function PartnerVeteransBanner() {
             className="mt-3 text-mo-body-2 text-inverse
             xl:mt-5 xl:w-1/2 xl:text-pc-body-1"
           >
-            {veteransBanner.description}
+            {veteransBanner.description.replaceAll('청맥병원',()=>h.name)}
           </p>
           <div className="mt-5 flex items-center gap-1 text-inverse">
             <span

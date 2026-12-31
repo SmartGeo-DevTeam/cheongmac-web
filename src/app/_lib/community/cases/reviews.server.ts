@@ -44,10 +44,10 @@ export async function getMemberReviews() {
   return (await rows()).map(r=>map(r,available));
 }
 async function featuredReviews() {
-  const {fields}=await getMedicalFields();
+  const [{fields}, previews] = await Promise.all([getMedicalFields(), rows(true)]);
   const available=new Set(fields.filter(f=>f.leaf||f.id==='dialysis-access').map(f=>f.id));
   const selected=new Map<string,Row>();
-  for(const row of await rows(true)){
+  for(const row of previews){
     if(!row.specialty)continue;
     const key=fieldId(row.specialty.code);
     if(available.has(key)&&!selected.has(key))selected.set(key,row);

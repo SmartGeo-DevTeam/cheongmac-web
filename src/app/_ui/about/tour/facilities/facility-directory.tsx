@@ -3,7 +3,6 @@
 import CategoryTabs from '@/app/_components/common/category-tabs';
 import Inner from '@/app/_components/common/inner';
 import {
-  facilities,
   facilityCategories,
   type FacilityCategoryId,
   type FacilityType,
@@ -13,7 +12,7 @@ import { ChevronDown, Search } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
 
-export default function FacilityDirectory() {
+export default function FacilityDirectory({facilities}:{facilities:FacilityType[]}) {
   const [category, setCategory] = useState<FacilityCategoryId>('all');
   const [search, setSearch] = useState('');
   const [visibleCount, setVisibleCount] = useState(6);
@@ -123,7 +122,7 @@ export default function FacilityDirectory() {
                 >
                   <div className="relative w-full aspect-16/12">
                     <Image
-                      src={facility.thumbnail}
+                      src={facility.thumbnail} unoptimized={facility.thumbnail.startsWith('/api/')}
                       alt={facility.name}
                       fill
                       sizes="(min-width: 1280px) 25vw, 50vw"

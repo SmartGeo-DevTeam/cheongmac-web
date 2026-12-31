@@ -1,3 +1,4 @@
+import {hospital} from '@/app/_lib/hospital/queries.server';
 import Inner from '@/app/_components/common/inner';
 import SectionBlock from '@/app/_components/common/section-block';
 import {
@@ -6,12 +7,13 @@ import {
 } from '@/app/_data/guide/veterans/expense-claim';
 import VeteransSectionDescription from './section-description';
 
-export default function VeteransExpenseClaim() {
+export default async function VeteransExpenseClaim() {
+  const h=await hospital();
   return (
     <section id="guide-veterans-payment">
       <Inner>
         <SectionBlock title="진료비 지급 신청" variant="side">
-          <VeteransSectionDescription text={paymentDescription} />
+          <VeteransSectionDescription text={paymentDescription.replaceAll('청맥병원',()=>h.name)} />
 
           <ul
             className="mt-3 p-4 grid grid-cols-2 gap-x-3 gap-y-1 rounded-xl bg-gray-50

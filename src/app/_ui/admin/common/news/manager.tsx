@@ -1,4 +1,5 @@
 'use client';
+import BadgePalette from '@/app/_components/admin/badge-palette';
 import {Toaster} from '@/app/_components/shadcn/sonner';
 import {useState} from 'react';
 import {useRouter} from 'next/navigation';
@@ -62,13 +63,7 @@ function GroupManager({rows,groups}:Props){
      <input type="hidden" name="updated_at" value={editing.updated_at}/>
      <div className="grid gap-2"><Label htmlFor="group-name">구분</Label>
       <Input id="group-name" name="name" required maxLength={40} defaultValue={editing.name}/></div>
-     <fieldset><legend className="mb-2 text-sm font-medium">구분 색상</legend>
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">{themes.map(([key,color,label])=>
-       <label key={key} className="flex cursor-pointer justify-center rounded-md border p-2 has-checked:ring-2 has-focus-visible:ring-2">
-        <input type="radio" name="color" className="sr-only" value={color} defaultChecked={editing.color===color} required/>
-        <PositionBadge color={color} name={label}/>
-       </label>)}</div>
-     </fieldset>
+     <BadgePalette initial={editing.color}/>
      <Button disabled={busy} type="submit" className="justify-self-end">저장</Button>
     </form>
    </DialogContent>}

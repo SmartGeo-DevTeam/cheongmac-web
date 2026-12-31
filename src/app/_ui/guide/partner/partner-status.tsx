@@ -1,17 +1,19 @@
+import {hospital} from '@/app/_lib/hospital/queries.server';
 import Inner from '@/app/_components/common/inner';
 import SectionTitle from '@/app/_components/common/section-title';
 import Image from 'next/image';
 import type {PartnerItem} from '@/app/_types/guide/partner';
 import { partnerStatus } from '@/app/_data/guide/partner/partner-status';
 
-export default function PartnerStatus({partnerLogos}:{partnerLogos:PartnerItem[]}) {
+export default async function PartnerStatus({partnerLogos}:{partnerLogos:PartnerItem[]}) {
+  const h=await hospital();
   return (
     <section id="guide-partner-status">
       <Inner>
         <div className="mt-10">
           <SectionTitle
             text={partnerStatus.title}
-            description={partnerStatus.description}
+            description={partnerStatus.description.replaceAll('청맥병원',()=>h.name)}
           />
 
           <div

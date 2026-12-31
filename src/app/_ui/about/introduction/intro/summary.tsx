@@ -1,7 +1,10 @@
+import {hospital} from '@/app/_lib/hospital/queries.server';
+import {fullAddress} from '@/app/_lib/hospital/model';
 import Inner from '@/app/_components/common/inner';
 import Image from 'next/image';
 
-export default function IntroductionIntroSummary() {
+export default async function IntroductionIntroSummary() {
+  const h=await hospital();
   return (
     <section id="about-introduction-summary">
       <div
@@ -13,7 +16,7 @@ export default function IntroductionIntroSummary() {
             className="text-mo-title-1
           xl:text-center xl:text-pc-title-1"
           >
-            청맥병원 개요
+            {h.name} 개요
           </h2>
           <div
             className="mt-5 grid grid-cols-1
@@ -74,9 +77,7 @@ export default function IntroductionIntroSummary() {
                   <td
                     className="break-keep px-4 py-3 align-top
                   xl:px-5 xl:py-3"
-                  >
-                    2010년 4월 5일 개원
-                  </td>
+                  ><span className="whitespace-pre-line">{h.opened}</span></td>
                 </tr>
 
                 <tr>
@@ -89,11 +90,7 @@ export default function IntroductionIntroSummary() {
                   <td
                     className="break-keep px-4 py-3 align-top
                   xl:px-5 xl:py-3"
-                  >
-                    3개 전문 진료과 / 6인 전문의 구성
-                    <br />
-                    외과 (혈관외과 분과전문의), 영상의학과, 마취통증의학과
-                  </td>
+                  ><span className="whitespace-pre-line">{h.departments}</span></td>
                 </tr>
 
                 <tr>
@@ -106,11 +103,7 @@ export default function IntroductionIntroSummary() {
                   <td
                     className="break-keep px-4 py-3 align-top
                   xl:px-5 xl:py-3"
-                  >
-                    혈관질환 전문
-                    <br />
-                    (정맥질환, 동맥질환, 투석혈관, 당뇨발, 기타)
-                  </td>
+                  ><span className="whitespace-pre-line">{h.specialty}</span></td>
                 </tr>
 
                 <tr>
@@ -123,9 +116,7 @@ export default function IntroductionIntroSummary() {
                   <td
                     className="break-keep px-4 py-3 align-top
                   xl:px-5 xl:py-3"
-                  >
-                    부산광역시 부산진구 중앙대로 716
-                  </td>
+                  >{fullAddress(h)}</td>
                 </tr>
 
                 <tr>
@@ -138,11 +129,7 @@ export default function IntroductionIntroSummary() {
                   <td
                     className="break-keep px-4 py-3 align-top
                   xl:px-5 xl:py-3"
-                  >
-                    지하 1층 ~ 지상 6층
-                    <br />
-                    (지하주차장 주차가능대수 N대)
-                  </td>
+                  ><span className="whitespace-pre-line">{h.scale}</span></td>
                 </tr>
 
                 <tr>
@@ -155,11 +142,7 @@ export default function IntroductionIntroSummary() {
                   <td
                     className="break-keep px-4 py-3 align-top
                   xl:px-5 xl:py-3"
-                  >
-                    <a href="tel:0518041119">051-804-1119</a>
-                    <br />
-                    (FAX 051-337-1101)
-                  </td>
+                  ><a href={'tel:'+h.phone.replace(/[^+0-9]/g,'')}>{h.phone}</a><br />(FAX {h.fax})</td>
                 </tr>
 
                 <tr>
@@ -172,15 +155,7 @@ export default function IntroductionIntroSummary() {
                   <td
                     className="break-keep px-4 py-3 align-top
                   xl:px-5 xl:py-3"
-                  >
-                    평일 09:00~18:00
-                    <br />
-                    (점심시간 12:30~13:30)
-                    <br />
-                    토요일 09:00~13:00
-                    <br />
-                    일·공휴일 휴진
-                  </td>
+                  >평일 {h.weekday}<br />(점심시간 {h.lunch})<br />토요일 {h.saturday}<br />{h.closed}</td>
                 </tr>
               </tbody>
             </table>

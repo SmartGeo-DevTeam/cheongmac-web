@@ -1,3 +1,5 @@
+import { homeNews } from '@/app/_lib/admin/common/news/queries.server';
+import { getHomeSmallBanners } from '@/app/_lib/admin/home/small-banners/queries.server';
 import { getPublicDoctors } from '@/app/_lib/clinic/doctors.server';
 import { getHomeSpecialties } from '@/app/_lib/home/specialties.server';
 import { getHomeHero } from '@/app/_lib/home/hero.server';
@@ -15,7 +17,10 @@ import HomePatientReviews from './patient-reviews';
 import HomeSpecialties from './specialties';
 
 export default async function HomeContent() {
-  const [{ popups, slides }, specialties, doctors, reviews, partners] = await Promise.all([getHomeHero(), getHomeSpecialties(), getPublicDoctors(), getHomeReviewData(),getPartners()]);
+  const [{ popups, slides }, specialties, doctors, reviews, partners, banners, notices] = await Promise.all([
+    getHomeHero(), getHomeSpecialties(), getPublicDoctors(), getHomeReviewData(),
+    getPartners(), getHomeSmallBanners(), homeNews(),
+  ]);
   return (
     <>
       <HomeHero popups={popups} slides={slides} />
@@ -24,8 +29,8 @@ export default async function HomeContent() {
       <HomeBanners />
       <HomeBrandMarquee />
       <HomePatientReviews {...reviews} />
-      <HomeNoticeBanners />
-      <HomeHospitalInfo />
+      <HomeNoticeBanners rows={banners} />
+      <HomeHospitalInfo notices={notices} />
       <HomePartners partners={partners} />
     </>
   );

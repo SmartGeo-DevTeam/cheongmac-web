@@ -1,4 +1,4 @@
-export const notices = [
+export const notices = (phone:string) => [
   {
     id: 'confirmation',
     text: '온라인 예약은 실시간 예약이 아니며, 담당자 전화 확인 후 확정됩니다.',
@@ -6,7 +6,7 @@ export const notices = [
   {
     id: 'schedule',
     text: '예약 완료 후에도 진료 상황에 따라 일정이 변경 될 수 있습니다. 변경 될 경우 개별 연락드립니다.',
-    subText: '(051-804-1119)',
+    subText: `(${phone})`,
   },
   {
     id: 'cancellation',

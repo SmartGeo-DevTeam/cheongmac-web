@@ -1,4 +1,5 @@
 'use client';
+import {HospitalName} from '@/app/_providers/hospital';
 
 import Inner from '@/app/_components/common/inner';
 import IntroductionIntroSectionHeading from '@/app/_ui/about/introduction/intro/section-heading';
@@ -26,7 +27,7 @@ export default function IntroductionIntroPrinciples() {
             title="정직한 진료로, 필요한 치료만"
             desc={
               <>
-                청맥병원은 의료의 시작이자 중심을 사람에 둔{' '}
+                <HospitalName/>은 의료의 시작이자 중심을 사람에 둔{' '}
                 <br className="xl:hidden" />
                 이인위본 정신과 의료윤리를 바탕으로 <br className="xl:hidden" />
                 다음 7가지 원칙을 고집합니다.

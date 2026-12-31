@@ -1,4 +1,5 @@
 'use client';
+import {HospitalName} from '@/app/_providers/hospital';
 
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -362,7 +363,7 @@ function UnsupportedAnswer() {
         <p className="text-[15px] font-bold text-[#30353A]">죄송합니다.</p>
 
         <p className="mt-1 text-[14px] leading-[1.75] text-[#41464B]">
-          맥GPT는 현재 청맥병원의 진료 분야 및 본원 이용 정보(의료진, 서류 발급,
+          맥GPT는 현재 <HospitalName/>의 진료 분야 및 본원 이용 정보(의료진, 서류 발급,
           진료 시간)에 대해서 안내가 가능하며, 이외의 자세한 문의사항은
           전화/네이버톡톡을 이용해 주시기 바랍니다.
         </p>

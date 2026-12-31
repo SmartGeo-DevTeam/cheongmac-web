@@ -1,8 +1,9 @@
 import Inner from '@/app/_components/common/inner';
-import { nonCoveredFeeGroups } from '@/app/_data/non-covered-fees/fees';
+import {feeList} from '@/app/_lib/admin/common/catalog/queries.server';
 import NonCoveredFeeTable from './fee-table';
 
-export default function NonCoveredFeesContent() {
+export default async function NonCoveredFeesContent() {
+  const nonCoveredFeeGroups=await feeList();
   return (
     <section
       id="non-covered-fees-content"

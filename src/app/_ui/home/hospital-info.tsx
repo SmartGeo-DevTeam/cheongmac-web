@@ -1,11 +1,11 @@
+import {HospitalName} from '@/app/_providers/hospital';
 import FadeInUp from '@/app/_components/common/fade-in-up';
 import HomeMainSectionHeading from '@/app/_ui/home/main-section-heading';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 import {homeNews} from '@/app/_lib/admin/common/news/queries.server';
-export default async function HomeHospitalInfo(){
- const notices=await homeNews();
+export default function HomeHospitalInfo({ notices }: { notices: Awaited<ReturnType<typeof homeNews>> }) {
  if(!notices.length)return null;
   return (
     <FadeInUp>
@@ -13,7 +13,7 @@ export default async function HomeHospitalInfo(){
         <HomeMainSectionHeading
           usePaddingHorizontal
           eyebrow="알려드립니다"
-          title={<p>청맥병원 소식</p>}
+          title={<p><HospitalName/> 소식</p>}
         />
 
         <div

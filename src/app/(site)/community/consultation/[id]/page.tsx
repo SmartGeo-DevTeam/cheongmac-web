@@ -1,11 +1,15 @@
+import {hospital} from '@/app/_lib/hospital/queries.server';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import ConsultationDetail from '@/app/_ui/community/consultation/[id]/consultation-detail';
-import { getConsultationItem } from '@/app/_data/community/consultation/consultations';
+import {consultationDetail} from '@/app/_lib/community/consultation/queries.server';
 
-export const metadata: Metadata = {
-  title: '의학상담 상세 | 청맥병원',
+export async function generateMetadata(){
+  const h=await hospital();
+  return {
+  title: `의학상담 상세 | ${h.name}`,
 };
+}
 
 export default async function ConsultationDetailPage({
   params,

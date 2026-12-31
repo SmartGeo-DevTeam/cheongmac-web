@@ -8,8 +8,8 @@ export const paymentRows: TableRow[] = [
   },
 ];
 
-export const paymentNotices = [
+export const paymentNotices = (phone:string) => [
   '장기 입원 시, 진료비 중간계산이 있을 수 있습니다.',
   '중간진료비 조회 및 납부는 수납/입퇴원 수속 창구와 문의해 주세요.',
-  '진료비/수납 문의: 원무팀 (051-804-1119)',
+  `진료비/수납 문의: 원무팀 (${phone})`,
 ];

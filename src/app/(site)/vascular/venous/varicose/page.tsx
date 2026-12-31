@@ -1,3 +1,4 @@
+import {HospitalName} from '@/app/_providers/hospital';
 import ClinicBanner from '@/app/_components/clinic/banner';
 import ClinicCases from '@/app/_components/clinic/cases/section';
 import ClinicMediaFaq from '@/app/_components/clinic/media-faq/section';
@@ -66,7 +67,7 @@ export default function VascularVenousVaricosePage() {
           <>
             하지정맥류의 모든 치료법
             <br />
-            <b>청맥병원에서 가능합니다</b>
+            <b><HospitalName/>에서 가능합니다</b>
           </>
         }
         methods={varicoseTreatmentMethods}

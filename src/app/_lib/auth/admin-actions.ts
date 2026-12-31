@@ -1,14 +1,20 @@
 'use server';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/app/_lib/supabase/server';
-import { adminOrigin, clearGoogleProof } from './admin-google.server';
+import { adminLoginOrigin, checkSigningKey, clearGoogleProof } from './admin-google.server';
 
 export async function loginWithGoogle() {
-  let destination = '/admin/login?error=oauth';
+  let destination = '/admin/login?error=origin';
   try {
+    const origin = adminLoginOrigin((await headers()).get('origin'));
+    destination = '/admin/login?error=signing';
+    checkSigningKey();
+    destination = '/admin/login?error=config';
     await clearGoogleProof();
     const client = await createClient();
-    const { data, error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${adminOrigin()}/admin/callback`, scopes: 'openid email profile', queryParams: { prompt: 'select_account' } } });
+    destination = '/admin/login?error=start';
+    const { data, error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${origin}/admin/callback`, scopes: 'openid email profile', queryParams: { prompt: 'select_account' } } });
     if (!error && data.url) destination = data.url;
   } catch { /* fail closed */ }
   redirect(destination);

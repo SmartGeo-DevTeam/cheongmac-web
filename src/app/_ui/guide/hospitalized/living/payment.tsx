@@ -1,10 +1,12 @@
+import {hospital} from '@/app/_lib/hospital/queries.server';
 import Inner from '@/app/_components/common/inner';
 import SectionBlock from '@/app/_components/common/section-block';
 import HospitalizedInformationTable from '@/app/_ui/guide/hospitalized/information-table';
 import HospitalizedBulletNotices from '@/app/_ui/guide/hospitalized/bullet-notices';
-import { paymentNotices, paymentRows } from '@/app/_data/guide/hospitalized/living/payment';
+import { paymentNotices as makeList, paymentRows } from '@/app/_data/guide/hospitalized/living/payment';
 
-export default function HospitalizedLivingPayment() {
+export default async function HospitalizedLivingPayment() {
+  const paymentNotices=makeList((await hospital()).phone);
   return (
     <section id="guide-hospitalized-payment">
       <Inner>

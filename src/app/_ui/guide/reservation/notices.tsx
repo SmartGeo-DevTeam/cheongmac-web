@@ -1,10 +1,12 @@
+import {hospital} from '@/app/_lib/hospital/queries.server';
 import Inner from '@/app/_components/common/inner';
 import SectionBlock from '@/app/_components/common/section-block';
-import { notices } from '@/app/_data/guide/reservation/notices';
+import { notices as makeList } from '@/app/_data/guide/reservation/notices';
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 
-export default function ReservationNotices(): ReactNode {
+export default async function ReservationNotices() {
+  const notices=makeList((await hospital()).phone);
   return (
     <section id="guide-reservation-notice">
       <Inner>

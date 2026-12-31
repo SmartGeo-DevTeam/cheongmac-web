@@ -1,3 +1,4 @@
+import {HospitalName} from '@/app/_providers/hospital';
 import Inner from '@/app/_components/common/inner';
 import Image from 'next/image';
 import { ReactNode } from 'react';
@@ -37,7 +38,7 @@ export default function VeteransOverview(): ReactNode {
                 있도록 하는 제도입니다.
               </p>
               <p>
-                청맥병원은 보훈병원과의 협약을 통해
+                <HospitalName/>은 보훈병원과의 협약을 통해
                 <br />
                 <strong
                   className="text-mo-heading-2

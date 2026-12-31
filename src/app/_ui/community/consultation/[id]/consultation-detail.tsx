@@ -1,3 +1,4 @@
+import {HospitalName} from '@/app/_providers/hospital';
 import { getMedicalFields } from '@/app/_lib/navigation/navigation.server';
 import Inner from '@/app/_components/common/inner';
 import MaskedName from '@/app/_components/common/masked-name';
@@ -147,7 +148,7 @@ export default function ConsultationDetail({
                     >
                       {item.doctor
                         ? `${item.doctor.department} ${item.doctor.name}`
-                        : '청맥병원 의료진'}
+                        : <><HospitalName/> 의료진</>}
                     </h3>
                     <p
                       className="font-medium text-tertiary text-[12px]
@@ -164,7 +165,7 @@ export default function ConsultationDetail({
                   className="mt-5 text-mo-body-2
                   xl:font-normal xl:text-[20px]"
                 >
-                  <p className="mb-3">안녕하세요, 청맥병원입니다.</p>
+                  <p className="mb-3">안녕하세요, <HospitalName/>입니다.</p>
                   <p className="whitespace-pre-line break-keep">
                     {item.answer}
                   </p>

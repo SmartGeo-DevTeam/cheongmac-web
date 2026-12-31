@@ -1,4 +1,5 @@
 'use client';
+import {HospitalName} from '@/app/_providers/hospital';
 
 import AcademicsMessage, {
   AcademicsHighlight,
@@ -43,7 +44,7 @@ export default function CollaborationHero({collaborations}:{collaborations:(Coll
               <>
                 혈관 치료의 <AcademicsHighlight>올바른 기준</AcademicsHighlight>
                 을 세우기 위해, <br />
-                청맥병원은 끊임없이 연구하고 소통합니다.
+                <HospitalName/>은 끊임없이 연구하고 소통합니다.
               </>
             }
             description={

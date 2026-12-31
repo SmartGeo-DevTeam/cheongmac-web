@@ -19,18 +19,10 @@ import DeleteItem from './delete-item';
 import PositionBadge from './position-badge';
 import {OrderCell} from './order-buttons';
 
-import ColorPicker from './color-picker';
+import BadgeColor from './badge-palette';
 import DatePicker from './date-picker';
 import AdminImageThumbnail from './image-thumbnail';
 
-function BadgeColor({initial}:{initial?:string}){
- const [color,setColor]=useState(initial||'#2563eb');
- return <div className="grid gap-2">
-  <Label htmlFor="badge-color">배지 색상 (HEX)</Label>
-  <ColorPicker id="badge-color" color={color} onChange={setColor}/>
-  <input type="hidden" name="color" value={color}/>
- </div>;
-}
 const fmt=new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Seoul'});
 function picture(path?:string|null){
  return path?<img src={photoUrl(path,true)} alt="" className="h-12 w-20 rounded border object-cover"/>:'—';

@@ -1,3 +1,4 @@
+import {hospital} from '@/app/_lib/hospital/queries.server';
 import Breadcrumb from '@/app/_components/common/breadcrumb';
 import PageHeader from '@/app/_components/common/page-header';
 import Body from '@/app/_components/document/body';
@@ -6,7 +7,8 @@ import List from '@/app/_components/document/list';
 import P from '@/app/_components/document/p';
 import Table from '@/app/_components/document/table';
 
-export default function PrivacyPolicyPage() {
+export default async function PrivacyPolicyPage() {
+  const h=await hospital();
   return (
     <>
       <Breadcrumb />
@@ -16,7 +18,7 @@ export default function PrivacyPolicyPage() {
       <Body>
         <div>
           <P>
-            청맥병원은 환자분의 소중한 개인정보를 안전하게 보호하며, 『개인정보
+            {h.name}은 환자분의 소중한 개인정보를 안전하게 보호하며, 『개인정보
             보호법』을 엄격히 준수하고 있습니다.
           </P>
         </div>
@@ -26,14 +28,14 @@ export default function PrivacyPolicyPage() {
             본 개인정보 처리방침은 정보주체(환자·이용자)께서 제공하시는
             개인정보가 어떠한 목적과 방식으로 처리되고 있는지, 그리고 안전한
             관리를 위해 어떠한 보호 조치가 취해지고 있는지 투명하게 안내해
-            드립니다. 청맥병원은 언제나 환자분의 알 권리를 존중하며, 정보주체의
+            드립니다. {h.name}은 언제나 환자분의 알 권리를 존중하며, 정보주체의
             권익 보호에 최선을 다하겠습니다.
           </P>
         </div>
 
         <div className="mt-12">
           <P>
-            청맥병원은 다음의 목적을 위하여 개인정보를 처리합니다. 처리하는
+            {h.name}은 다음의 목적을 위하여 개인정보를 처리합니다. 처리하는
             개인정보는 다음의 목적 이외의 용도로는 이용되지 않으며, 이용 목적이
             변경되는 경우에는 『개인정보 보호법』 제18조에 따라 별도의 동의를
             받는 등 필요한 조치를 이행합니다.
@@ -63,7 +65,7 @@ export default function PrivacyPolicyPage() {
 
         <div className="mt-20">
           <P>
-            청맥병원은 처리하는 개인정보를 ①정보주체의 동의를 받지 않고 처리하는
+            {h.name}은 처리하는 개인정보를 ①정보주체의 동의를 받지 않고 처리하는
             항목과 ②정보주체의 동의를 받아 수집·이용하는 항목으로 구분하여
             처리합니다. 상세 내용은 아래 항목을 펼쳐 확인하실 수 있습니다.
           </P>
@@ -175,7 +177,7 @@ export default function PrivacyPolicyPage() {
           </Table>
 
           <P muted className="mt-3">
-            ※ 민감정보의 처리: 청맥병원은 진료 예약·상담 등 의료 서비스 제공에
+            ※ 민감정보의 처리: {h.name}은 진료 예약·상담 등 의료 서비스 제공에
             필요한 범위에서 건강에 관한 정보 등 민감정보(『개인정보 보호법』
             제23조)를 처리할 수 있습니다. 민감정보는 정보주체로부터 별도의
             동의를 받은 경우 또는 법령에서 정하는 경우에 한하여 처리하며, 다른
@@ -197,7 +199,7 @@ export default function PrivacyPolicyPage() {
 
         <div className="mt-20">
           <P>
-            청맥병원은 귀하의 개인정보를 제1조(처리 목적)에서 고지한 범위 내에서
+            {h.name}은 귀하의 개인정보를 제1조(처리 목적)에서 고지한 범위 내에서
             사용하며, 동 범위를 초과하여 이용하거나 타인 또는 타 기업·기관에
             제공하지 않습니다. 다만, 보다 나은 서비스 제공을 위하여 귀하의
             개인정보를 제휴사에 제공하거나 제휴사와 공유할 수 있으며, 이 경우
@@ -224,7 +226,7 @@ export default function PrivacyPolicyPage() {
 
         <div className="mt-20">
           <P>
-            청맥병원은 원활한 개인정보 업무처리를 위하여 다음과 같이 개인정보
+            {h.name}은 원활한 개인정보 업무처리를 위하여 다음과 같이 개인정보
             처리업무를 위탁하고 있습니다.
           </P>
           <Table className="mt-3" aria-label="개인정보 처리업무 위탁 예시">
@@ -271,7 +273,7 @@ export default function PrivacyPolicyPage() {
 
         <div className="mt-20">
           <P>
-            청맥병원은 개인정보 보유 기간의 경과, 처리 목적 달성 등 개인정보가
+            {h.name}은 개인정보 보유 기간의 경과, 처리 목적 달성 등 개인정보가
             불필요하게 되었을 때에는 지체 없이 해당 개인정보를 파기합니다.
           </P>
           <List variant="bullet" className="mt-5">
@@ -289,13 +291,13 @@ export default function PrivacyPolicyPage() {
 
         <div className="mt-20">
           <P>
-            정보주체는 청맥병원에 대해 언제든지 개인정보 열람·정정·삭제·처리정지
+            정보주체는 {h.name}에 대해 언제든지 개인정보 열람·정정·삭제·처리정지
             및 동의 철회를 요구할 수 있습니다.
           </P>
           <List variant="bullet" className="mt-5">
             <li>
               권리 행사는 서면, 전화, 이메일 등을 통하여 하실 수 있으며,
-              청맥병원은 이에 대해 지체 없이 조치하겠습니다.
+              {h.name}은 이에 대해 지체 없이 조치하겠습니다.
             </li>
             <li>
               정보주체가 개인정보의 오류 등에 대한 정정을 요구한 경우,
@@ -315,7 +317,7 @@ export default function PrivacyPolicyPage() {
 
         <div className="mt-20">
           <P>
-            현재 청맥병원은 만 14세 미만 아동의 회원가입을 제한하고 있으며, 만
+            현재 {h.name}은 만 14세 미만 아동의 회원가입을 제한하고 있으며, 만
             14세 미만 아동의 개인정보를 수집하지 않습니다.
           </P>
           <p>
@@ -327,7 +329,7 @@ export default function PrivacyPolicyPage() {
         <div className="mt-20">
           <P bold>[1] 쿠키(cookie)의 사용</P>
           <P className="mt-2">
-            청맥병원은 이용자에게 맞춤형 서비스를 제공하기 위해 이용정보를
+            {h.name}은 이용자에게 맞춤형 서비스를 제공하기 위해 이용정보를
             저장하고 수시로 불러오는 쿠키를 사용합니다.
           </P>
           <List variant="bullet" className="mt-5">
@@ -349,7 +351,7 @@ export default function PrivacyPolicyPage() {
         <div className="mt-10">
           <P bold>[2] 웹 분석 도구(구글 애널리틱스) 사용</P>
           <P className="mt-2">
-            청맥병원은 홈페이지 이용 현황 분석 및 서비스 개선을 위하여 Google
+            {h.name}은 홈페이지 이용 현황 분석 및 서비스 개선을 위하여 Google
             LLC의 웹 분석 도구인 구글 애널리틱스(Google Analytics)를 사용합니다.
           </P>
           <List variant="bullet" className="mt-5">
@@ -378,7 +380,7 @@ export default function PrivacyPolicyPage() {
 
         <div className="mt-20">
           <P>
-            청맥병원은 개인정보의 안전성 확보를 위하여 다음과 같은 조치를 취하고
+            {h.name}은 개인정보의 안전성 확보를 위하여 다음과 같은 조치를 취하고
             있습니다.
           </P>
           <List variant="bullet" className="mt-5">
@@ -400,12 +402,12 @@ export default function PrivacyPolicyPage() {
 
         <div className="mt-20">
           <P>
-            청맥병원은 개인정보 처리에 관한 업무를 총괄하여 책임지고, 개인정보
+            {h.name}은 개인정보 처리에 관한 업무를 총괄하여 책임지고, 개인정보
             처리와 관련한 정보주체의 문의·불만·피해구제 등을 처리하기 위하여
             아래와 같이 개인정보 보호책임자를 지정하고 있습니다. 정보주체는
-            청맥병원의 서비스를 이용하면서 발생한 모든 개인정보 보호 관련
+            {h.name}의 서비스를 이용하면서 발생한 모든 개인정보 보호 관련
             문의·불만·피해구제 등을 개인정보 보호책임자 및 담당부서로 문의하실
-            수 있으며, 청맥병원은 이에 대해 지체 없이 답변 및 처리하겠습니다.
+            수 있으며, {h.name}은 이에 대해 지체 없이 답변 및 처리하겠습니다.
           </P>
           <Table className="mt-3" aria-label="개인정보 처리업무 위탁 예시">
             <thead>
@@ -420,13 +422,13 @@ export default function PrivacyPolicyPage() {
               <tr>
                 <td>개인정보 보호 책임자</td>
                 <td>박용범</td>
-                <td>051-804-1119</td>
+                <td>{h.phone}</td>
                 <td>yeshazi@naver.com</td>
               </tr>
               <tr>
                 <td>개인정보 보호 담당부서</td>
-                <td>청맥병원</td>
-                <td>051-804-1119</td>
+                <td>{h.name}</td>
+                <td>{h.phone}</td>
                 <td>yeshazi@naver.com</td>
               </tr>
             </tbody>
@@ -486,7 +488,7 @@ export default function PrivacyPolicyPage() {
           <P>
             이 개인정보 처리방침은 법령·정책 또는 보안기술의 변경에 따라 내용의
             추가·삭제 및 수정이 있을 경우, 변경사항의 시행 최소 7일 전에
-            청맥병원 홈페이지를 통해 변경 이유 및 내용 등을 공지합니다.
+            {h.name} 홈페이지를 통해 변경 이유 및 내용 등을 공지합니다.
           </P>
           <List variant="bullet" className="mt-5">
             <li>공고일자: [YYYY년 MM월 DD일]</li>

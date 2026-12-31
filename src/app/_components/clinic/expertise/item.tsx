@@ -1,3 +1,4 @@
+import {hospital} from '@/app/_lib/hospital/queries.server';
 import Image from 'next/image';
 import type { ClinicExpertiseItem as ClinicExpertiseItemType } from '@/app/_types/clinic/expertise';
 
@@ -6,13 +7,14 @@ type ClinicExpertiseItemProps = {
 };
 
 /** 동맥·정맥질환에서 같은 카드 이미지·제목·설명 레이아웃을 사용합니다. */
-export default function ClinicExpertiseItem({ item }: ClinicExpertiseItemProps) {
+export default async function ClinicExpertiseItem({ item }: ClinicExpertiseItemProps) {
+  const h=await hospital();
   return (
     <article>
       <div className={`relative aspect-335/254 rounded-[20px] overflow-hidden`}>
         <Image
           src={item.image}
-          alt={item.title || '청맥병원 전문성 소개'}
+          alt={item.title || h.name+' 전문성 소개'}
           fill
           className={`object-cover`}
         />
@@ -36,7 +38,7 @@ export default function ClinicExpertiseItem({ item }: ClinicExpertiseItemProps) 
             className={`mt-2 text-mo-body-2
               xl:text-pc-body-1`}
           >
-            {item.description}
+            {item.description.replaceAll('청맥병원',()=>h.name)}
           </p>
         )}
       </div>

@@ -1,3 +1,4 @@
+import {HospitalName} from '@/app/_providers/hospital';
 import Inner from '@/app/_components/common/inner';
 import AcademicsMessage, {
   AcademicsHighlight,
@@ -12,7 +13,7 @@ export default function ConferencesMessage() {
           className="pt-10"
           title={
             <>
-              청맥병원 의료진은{' '}
+              <HospitalName/> 의료진은{' '}
               <br
                 className="block
                 xl:hidden"

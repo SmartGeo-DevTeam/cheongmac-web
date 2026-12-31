@@ -7,8 +7,7 @@ function readableColor(hex:string){
  const [r,g,b]=c.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
  return .2126*r+.7152*g+.0722*b>.179?'#20312c':'#fff';
 }
-export default async function HomeNoticeBanners(){
- const rows=await getHomeSmallBanners();
+export default function HomeNoticeBanners({ rows }: { rows: Awaited<ReturnType<typeof getHomeSmallBanners>> }) {
  if(!rows.length)return null;
  return <FadeInUp>
   <section className={'mt-15 grid gap-3 px-5 max-w-7xl mx-auto xl:mt-28 xl:gap-6 '+(rows.length===3?'md:grid-cols-3':rows.length===2?'md:grid-cols-2':'grid-cols-1')}>

@@ -46,19 +46,22 @@ export const getPublishedNotices=cache(async ():Promise<NoticeItemType[]> => (aw
  ...(r.article_url?{href:r.article_url,isExternal:true}:{})};
 }));
 export const getPublishedNews=cache(async ():Promise<NewsItem[]> => {
- const groups=await newsGroups();
- return (await records(true,false)).map(r=>{
+ const [groups, posts] = await Promise.all([newsGroups(), records(true,false)]);
+ return posts.map(r=>{
  const demo=NEWS_ITEMS.find(x=>String(x.id)===r.demo_key),image=src(r)??demo?.imageSrc,rich=parseBody(r.body)??undefined;
  return {id:r.id,category:r.category==='press'||r.category==='inside'?r.category:'news',categoryLabel:groups.find(g=>g.code===r.category)?.name,title:r.title,excerpt:r.excerpt,date:r.published_date.replaceAll('-','.'),imageSrc:image??noImage,source:r.outlet?.name||r.source||undefined,sourceLogoSrc:asset(r.outlet?r.outlet.logo_path:r.logo_path),originalArticleUrl:r.article_url??undefined,rich,
  content:{blocks:[...(image?[{type:'image' as const,src:image,alt:r.image_alt||r.title}]:[]),...(rich?[]:r.body.split(/\n\s*\n/).filter(Boolean).map(text=>({type:'paragraph' as const,text})))]}};
 });});
 export async function homeNews(){
  await connection();
- const {data,error}=await createMemberClient().from('community_news_content')
+ const [{data,error}, groups] = await Promise.all([
+  createMemberClient().from('community_news_content')
   .select('id,title,excerpt,published_date,article_url')
   .eq('category','notice').eq('is_published',true)
-  .order('published_date',{ascending:false}).order('id',{ascending:false}).limit(12);
+  .order('published_date',{ascending:false}).order('id',{ascending:false}).limit(12),
+  newsGroups(),
+ ]);
  if(error){console.error('Home notices query failed',error.code);return [];}
- const category=(await newsGroups()).find(g=>g.code==='notice')?.name??'공지사항';
+ const category=groups.find(g=>g.code==='notice')?.name??'공지사항';
  return data.map(r=>({id:r.id,title:r.title,description:r.excerpt,date:r.published_date,category,href:r.article_url||'/community/notice/'+r.id}));
 }

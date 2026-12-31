@@ -1,4 +1,6 @@
 'use client';
+import {useHospital} from '@/app/_providers/hospital';
+import {fullAddress,type Key} from '@/app/_lib/hospital/model';
 
 import {
   footerHours,
@@ -43,6 +45,7 @@ const FOOTER_NO_MARGIN_PATHS = [
 ];
 
 export default function SiteFooter(): ReactElement {
+  const h=useHospital();
   const pathname = usePathname();
   const isNoMargin = FOOTER_NO_MARGIN_PATHS.includes(pathname ?? '');
 
@@ -59,7 +62,7 @@ export default function SiteFooter(): ReactElement {
 
     if (!naver?.maps) return;
 
-    const center = new naver.maps.LatLng(35.156721, 129.0593656);
+    const center = new naver.maps.LatLng(Number(h.lat),Number(h.lng));
 
     const map = new naver.maps.Map(mapRef.current, {
       center,
@@ -79,7 +82,8 @@ export default function SiteFooter(): ReactElement {
     });
 
     mapInstanceRef.current = map;
-  }, [isMapReady]);
+
+  }, [isMapReady,h.lat,h.lng]);
 
   return (
     <>
@@ -109,7 +113,7 @@ export default function SiteFooter(): ReactElement {
               >
                 <FooterCardTitle icon={MapPin} title="오시는길" />
 
-                <CopyToClipboard text="부산 부산진구 중앙대로 716-1">
+                <CopyToClipboard text={h.address}>
                   <div
                     className="mt-2 flex items-center gap-1
                     xl:mt-2.5"
@@ -118,7 +122,7 @@ export default function SiteFooter(): ReactElement {
                       className="break-keep text-sm text-[#F1F5F2]
                       xl:text-lg"
                     >
-                      부산 부산진구 중앙대로 716-1 지하1층 ~ 지상6층 (부전동)
+                      {fullAddress(h)}
                     </p>
                     <Image
                       src="/assets/icons/footer-copy.svg"
@@ -137,7 +141,7 @@ export default function SiteFooter(): ReactElement {
                     <Link
                       key={item.id}
                       target="_blank"
-                      href={item.link}
+                      href={h[item.id as Key]??item.link}
                       className="flex items-center gap-1"
                     >
                       <div className="relative w-5 aspect-square rounded-sm overflow-clip xl:w-7.5">
@@ -167,8 +171,8 @@ export default function SiteFooter(): ReactElement {
                   className="font-extrabold text-[28px] text-[#F1F5F2]
                   xl:text-[clamp(28px,2.2vw,34px)]"
                 >
-                  <Link target="_blank" href="tel:051-804-1119">
-                    051·804·1119
+                  <Link target="_blank" href={'tel:'+h.phone.replace(/[^+0-9]/g,'')}>
+                    {h.phone.replaceAll('-', '·')}
                   </Link>
                 </p>
               </section>
@@ -189,7 +193,7 @@ export default function SiteFooter(): ReactElement {
                   <FooterTimeRow
                     key={item.id}
                     label={item.label}
-                    time={item.time}
+                    time={h[item.id as Key]}
                   />
                 ))}
               </div>
@@ -198,7 +202,7 @@ export default function SiteFooter(): ReactElement {
                 className="mt-2 font-medium text-xs text-white/50
                 xl:mt-9 xl:text-lg"
               >
-                * 일요일 및 공휴일 휴진
+                * {h.closed}
               </p>
             </section>
           </div>
@@ -243,7 +247,7 @@ export default function SiteFooter(): ReactElement {
               className="relative w-36.5 aspect-logo
               xl:w-48"
             >
-              <Image src={`/assets/brand/logo-white.svg`} alt="logo" fill />
+              <Image src={`/assets/brand/logo-white.svg`} alt={h.name} fill />
             </div>
 
             <div
@@ -252,30 +256,30 @@ export default function SiteFooter(): ReactElement {
             >
               <div className="flex gap-1.5">
                 <span className="shrink-0 opacity-50">주소</span>
-                <p>부산 부산진구 중앙대로 716-1 지하1층 ~ 지상6층 (부전동)</p>
+                <p>{fullAddress(h)}</p>
               </div>
               <div className="flex gap-5">
                 <div className="flex gap-1.5">
                   <span className="shrink-0 opacity-50">대표자</span>
-                  <p>박용범</p>
+                  <p>{h.director}</p>
                 </div>
                 <div className="flex gap-1.5">
                   <span className="shrink-0 opacity-50">사업자등록번호</span>
-                  <p>606-91-60274</p>
+                  <p>{h.registration}</p>
                 </div>
               </div>
               <div className="flex gap-5">
                 <div className="flex gap-1.5">
                   <span className="shrink-0 opacity-50">대표전화</span>
                   <p>
-                    <Link target="_blank" href="tel:051-804-1119">
-                      051-804-1119
+                    <Link target="_blank" href={'tel:'+h.phone.replace(/[^+0-9]/g,'')}>
+                      {h.phone}
                     </Link>
                   </p>
                 </div>
                 <div className="flex gap-1.5">
                   <span className="shrink-0 opacity-50">팩스</span>
-                  <p>051-337-1101</p>
+                  <p>{h.fax}</p>
                 </div>
               </div>
             </div>
@@ -292,7 +296,7 @@ export default function SiteFooter(): ReactElement {
                   className="relative w-7 h-7
                   xl:w-10 xl:h-10"
                 >
-                  <Link href={social.link}>
+                  <Link href={h[social.title as Key]}>
                     <Image src={social.imagePath} alt={social.title} fill />
                   </Link>
                 </li>
@@ -302,7 +306,7 @@ export default function SiteFooter(): ReactElement {
             <p
               className="mt-3 text-xs opacity-50
               xl:text-sm"
-            >{`@ ${new Date().getFullYear()} CHEONGMAC HOSPITAL. ALL RIGHTS RESERVED`}</p>
+            >{`@ ${new Date().getFullYear()} ${h.english}. ALL RIGHTS RESERVED`}</p>
           </div>
         </div>
       </footer>

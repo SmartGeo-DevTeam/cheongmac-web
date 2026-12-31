@@ -1,9 +1,10 @@
+import {hospital} from '@/app/_lib/hospital/queries.server';
 import Breadcrumb from '@/app/_components/common/breadcrumb';
 import PageHeader from '@/app/_components/common/page-header';
 import Body from '@/app/_components/document/body';
 import P from '@/app/_components/document/p';
 
-export default function PatientRightsPage() {
+export default async function PatientRightsPage() {
   return (
     <>
       <Breadcrumb />
@@ -13,7 +14,7 @@ export default function PatientRightsPage() {
       <Body>
         <div>
           <P>
-            청맥병원은 인간 생명이 가지는 고귀한 존엄과 가치를 깊이 인식하며,
+            {(await hospital()).name}은 인간 생명이 가지는 고귀한 존엄과 가치를 깊이 인식하며,
             신체적·정신적 어려움으로 병원을 찾는 모든 환자의 권리를 존중합니다.
             환자분께 최선의 진료 서비스를 제공하고 건강한 권익을 보호하기 위하여
             다음과 같이 '환자의 권리와 의무'를 명시합니다.

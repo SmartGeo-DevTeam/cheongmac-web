@@ -1,3 +1,4 @@
+import {hospital} from '@/app/_lib/hospital/queries.server';
 import PageHeader from '@/app/_components/common/page-header';
 import { notFound, redirect } from 'next/navigation';
 import CasesDetail from '@/app/_ui/community/cases/[id]/case-detail';
@@ -6,7 +7,10 @@ import { getMemberReviews } from '@/app/_lib/community/cases/reviews.server';
 import { casePosts } from '@/app/_data/community/cases/cases';
 import { getPublicCaseDetail } from '@/app/_lib/community/cases/public-detail';
 
-export const metadata={title:'치료 사례 | 청맥병원',robots:{index:false,follow:false}};
+export async function generateMetadata(){
+  const h=await hospital();
+  return {title:`치료 사례 | ${h.name}`,robots:{index:false,follow:false}};
+}
 export const dynamic='force-dynamic';
 export default async function Page({params}:{params:Promise<{id:string}>}){
   const {id}=await params;
